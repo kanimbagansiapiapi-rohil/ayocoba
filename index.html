@@ -94,10 +94,10 @@
 
   <script>
     // =========================================================================
-    // 1. KONFIGURASI TERPUSAT LINTAS-PERANGKAT & SINKRONISASI
+    // 1. KONFIGURASI TERPUSAT LINTAS-PERANGKAT & AUTO-LINK PARAMETER
     // =========================================================================
-    const STORAGE_KEY = 'ayocoba_cat_skd_v3';
-    const CHANNEL_NAME = 'ayocoba_cat_channel_v3';
+    const STORAGE_KEY = 'ayocoba_cat_skd_v4';
+    const CHANNEL_NAME = 'ayocoba_cat_channel_v4';
 
     // Tempelkan URL Web App GAS & API Key Gemini di sini agar otomatis aktif di SEMUA perangkat:
     const DEFAULT_CLOUD_CONFIG = {
@@ -106,6 +106,7 @@
     };
 
     let isCloudSyncing = false;
+    let pendingInviteToken = '';
 
     function safeStorageGet(key) {
       try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -113,6 +114,21 @@
     function safeStorageSet(key, val) {
       try { window.localStorage.setItem(key, val); } catch (e) {}
     }
+
+    // Tangkap parameter URL (?gas=...&token=...) agar perangkat peserta otomatis tersambung
+    (function captureUrlBootstrapParams() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlGas = params.get('gas');
+        const urlToken = params.get('token');
+        if (urlGas && urlGas.startsWith('http')) {
+          safeStorageSet('ayocoba_gas_url', urlGas.trim());
+        }
+        if (urlToken) {
+          pendingInviteToken = urlToken.trim().toUpperCase();
+        }
+      } catch (e) {}
+    })();
 
     let syncChannel = null;
     try {
@@ -134,267 +150,826 @@
     }
 
     // =========================================================================
-    // 2. BANK SOAL STANDAR BKN (TWK, TIU, TKP) + VISUAL PECAHAN, TABEL, GEOMETRI & FIGURAL
+    // 2. BANK SOAL DEFAULT DARI PDF TRYOUT_14_PAKET_SKD_CPNS_3.PDF (TWK, TIU, TKP)
     // =========================================================================
     const INITIAL_QUESTIONS = [
-      // --- TWK ---
+      // --- TWK (Sumber: Tryout_14_Paket_SKD_CPNS_3.pdf) ---
       {
-        id: 'TWK-01',
+        id: 'PDF-TWK-01',
         subtest: 'TWK',
-        topic: 'Nasionalisme & Wawasan Kebangsaan',
-        difficulty: 'HOTS',
-        text: 'Dalam menghadapi arus globalisasi digital, generasi muda ASN dituntut tidak sekadar bangga menggunakan simbol-simbol kenegaraan, tetapi juga menginternalisasi nilai Sumpah Pemuda dalam pelayanan publik. Tindakan yang paling mencerminkan perwujudan nyata nasionalisme substantif di lingkungan kerja instansi pemerintah adalah...',
-        options: [
-          'Mengutamakan pelayanan bagi masyarakat yang berasal dari daerah yang sama agar komunikasi berjalan lebih efektif',
-          'Mengembangkan sistem layanan digital inklusif yang dapat diakses seluruh warga negara tanpa diskriminasi wilayah maupun latar belakang sosial',
-          'Mewajibkan seluruh rekan kerja menggunakan bahasa daerah setempat pada hari-hari tertentu sebagai bentuk pelestarian budaya',
-          'Menolak seluruh kerja sama teknologi dengan pihak asing demi menjaga kemandirian kedaulatan digital nasional',
-          'Membagikan konten kutipan tokoh pahlawan nasional di media sosial pribadi setiap memperingati hari besar nasional'
-        ],
+        topic: 'Nasionalisme & Pergerakan Nasional',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Semangat nasionalisme baru dalam usaha pergerakan kemerdekaan diawali dengan munculnya organisasi...',
+        options: ['Serikat Dagang Islam', 'Budi Oetomo', 'Indische Partij', 'Perhimpunan Indonesia', 'PNI'],
         correctIndex: 1,
-        explanation: 'Nasionalisme substantif dalam pelayanan publik diwujudkan melalui tindakan nyata yang menjamin keadilan, persatuan, dan kesetaraan akses layanan bagi seluruh warga negara Indonesia tanpa diskriminasi.'
+        explanation: 'Berdirinya Budi Oetomo pada 20 Mei 1908 menandai tonggak awal kebangkitan nasional dan semangat nasionalisme modern dalam pergerakan kemerdekaan Indonesia.'
       },
       {
-        id: 'TWK-02',
+        id: 'PDF-TWK-02',
+        subtest: 'TWK',
+        topic: 'Nasionalisme',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Pengertian nasionalisme dalam arti sempit adalah...',
+        options: [
+          'Rasa cinta terhadap negeri',
+          'Perilaku yang tidak menghargai sesama',
+          'Perasaan keberagaman yang sama',
+          'Perasaan kebangsaan yang sangat tinggi',
+          'Perilaku menjaga harga diri bangsa'
+        ],
+        correctIndex: 3,
+        explanation: 'Nasionalisme dalam arti sempit (chauvinisme) adalah perasaan kebangsaan atau cinta terhadap bangsanya sendiri yang sangat tinggi sehingga memandang rendah bangsa lain.'
+      },
+      {
+        id: 'PDF-TWK-03',
+        subtest: 'TWK',
+        topic: 'Nasionalisme',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Berikut ini yang bukan termasuk dalam aspek pembentuk rasa nasionalisme adalah...',
+        options: [
+          'Perasaan senasib',
+          'Kesatuan tempat tinggal',
+          'Cita-cita bersama',
+          'Perbedaan yang mempersatukan',
+          'Tujuan bersama'
+        ],
+        correctIndex: 3,
+        explanation: 'Aspek pembentuk rasa nasionalisme meliputi persamaan nasib, kesatuan tempat tinggal, cita-cita bersama, dan tujuan bersama.'
+      },
+      {
+        id: 'PDF-TWK-04',
+        subtest: 'TWK',
+        topic: 'Pilar Negara (Pancasila)',
+        difficulty: 'Mudah',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Ideologi nasional Indonesia yang dikenal sampai saat ini adalah...',
+        options: ['Pancasila', 'UUD 1945', 'Tap MPR', 'Undang-undang', 'Pembukaan UUD 1945'],
+        correctIndex: 0,
+        explanation: 'Pancasila merupakan dasar negara sekaligus ideologi nasional bangsa Indonesia.'
+      },
+      {
+        id: 'PDF-TWK-05',
+        subtest: 'TWK',
+        topic: 'Pilar Negara (Pancasila)',
+        difficulty: 'Mudah',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Semangat nasionalisme sejatinya tertuang dalam ideologi Pancasila yang mengerucut pada sila ke-....',
+        options: ['1', '2', '3', '4', '5'],
+        correctIndex: 2,
+        explanation: 'Sila ke-3 Pancasila (Persatuan Indonesia) merupakan kristalisasi langsung dari semangat kebangsaan dan nasionalisme.'
+      },
+      {
+        id: 'PDF-TWK-06',
+        subtest: 'TWK',
+        topic: 'Nasionalisme Kewarganegaraan',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Bentuk nasionalisme salah satunya adalah nasionalisme kewarganegaraan yang subjeknya adalah...',
+        options: ['Pemerintah', 'Rakyat (sipil)', 'Lembaga negara', 'Aparatur negara', 'Pendidikan'],
+        correctIndex: 1,
+        explanation: 'Nasionalisme kewarganegaraan (civic nationalism) menempatkan rakyat/warga negara sipil sebagai subjek utama pemegang kedaulatan politik.'
+      },
+      {
+        id: 'PDF-TWK-07',
+        subtest: 'TWK',
+        topic: 'Integritas',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Integritas selalu berkaitan dengan kredibilitas. Kredibilitas menyangkut tentang keterampilan atau kemampuan, sedangkan integritas berkaitan dengan...',
+        options: ['Kepribadian', 'Hati', 'Perilaku', 'Skills', 'Pengetahuan'],
+        correctIndex: 0,
+        explanation: 'Kredibilitas berkaitan dengan kapabilitas/kemampuan teknis, sedangkan integritas berkaitan dengan keutuhan kepribadian, kejujuran, dan konsistensi moral.'
+      },
+      {
+        id: 'PDF-TWK-08',
+        subtest: 'TWK',
+        topic: 'Integritas & Penegakan Hukum',
+        difficulty: 'HOTS',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Maksud dari etika penegakan hukum berkeadilan adalah...',
+        options: [
+          'Menumbuhkan tertib sosial, ketenangan, dan peraturan hidup bersama',
+          'Meningkatkan kesadaran hukum bagi sesama tanpa pandang bulu',
+          'Persamaan di muka hukum',
+          'Kepastian hukum bagi seluruh warga negara',
+          'Bersumber pada Pancasila demi tercipta keadilan sosial'
+        ],
+        correctIndex: 4,
+        explanation: 'Sesuai TAP MPR No. VI/MPR/2001 tentang Etika Kehidupan Berbangsa, etika penegakan hukum yang berkeadilan bersumber pada nilai-nilai Pancasila demi terciptanya keadilan sosial bagi seluruh rakyat.'
+      },
+      {
+        id: 'PDF-TWK-09',
         subtest: 'TWK',
         topic: 'Integritas & Anti-Korupsi',
-        difficulty: 'HOTS',
-        text: 'Seorang pejabat pembuat komitmen menerima bingkisan hari raya bernilai ekonomis tinggi dari salah satu rekanan penyedia jasa yang sedang mengikuti proses tender pengadaan perangkat IT di kantornya. Sikap berintegritas sesuai ketentuan pengendalian gratifikasi ASN adalah...',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Efektivitas penyelesaian tindak pidana korupsi oleh KPK dilakukan melalui...',
         options: [
-          'Menerima bingkisan tersebut agar tidak menyinggung perasaan mitra kerja, lalu membagikannya kepada staf honorer di kantor',
-          'Menyimpan bingkisan tersebut di ruang kerja hingga proses tender selesai agar tidak memengaruhi objektivitas penilaian',
-          'Menolak pemberian tersebut secara santun serta melaporkannya kepada Unit Pengendalian Gratifikasi (UPG) atau KPK sesuai ketentuan',
-          'Mengembalikan bingkisan tersebut setelah rekanan tersebut dinyatakan kalah dalam proses lelang terbuka',
-          'Menerima bingkisan dengan syarat rekanan tersebut memberikan potongan harga tambahan bagi anggaran negara'
+          'Pendidikan antikorupsi sejak dini',
+          'Operasi tangkap tangan',
+          'Regulasi hukum dan lembaga antikorupsi',
+          'Survei lembaga negara',
+          'Sosialisasi bahaya laten korupsi'
         ],
         correctIndex: 2,
-        explanation: 'Setiap pemberian dari pihak yang memiliki konflik kepentingan (seperti peserta tender) merupakan gratifikasi yang dilarang dan wajib ditolak serta dilaporkan kepada UPG/KPK paling lambat 30 hari kerja.'
+        explanation: 'Penindakan dan penyelesaian perkara tindak pidana korupsi secara sistemik ditopang oleh regulasi hukum yang tegas serta kewenangan lembaga antikorupsi.'
       },
       {
-        id: 'TWK-03',
+        id: 'PDF-TWK-10',
+        subtest: 'TWK',
+        topic: 'Integritas KPK',
+        difficulty: 'Mudah',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Konsep integritas nasional yang dikonsepsikan oleh KPK terdiri atas...',
+        options: ['5 nilai', '7 nilai', '9 nilai', '11 nilai', '13 nilai'],
+        correctIndex: 2,
+        explanation: 'KPK merumuskan 9 nilai integritas antikorupsi: Jujur, Peduli, Mandiri, Disiplin, Tanggung Jawab, Kerja Keras, Sederhana, Berani, dan Adil.'
+      },
+      {
+        id: 'PDF-TWK-11',
+        subtest: 'TWK',
+        topic: 'Integritas Sosial',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Nilai kejujuran, toleransi, dan kepedulian merupakan nilai yang terkandung dalam masyarakat yang ditinjau dari sisi...',
+        options: ['Sosial budaya', 'Kemanusiaan', 'Agama', 'Adat istiadat', 'Personal'],
+        correctIndex: 0,
+        explanation: 'Kejujuran, toleransi, dan kepedulian merupakan norma kolektif yang hidup dalam interaksi sosial budaya masyarakat.'
+      },
+      {
+        id: 'PDF-TWK-12',
+        subtest: 'TWK',
+        topic: 'Lembaga Antikorupsi',
+        difficulty: 'Mudah',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Berikut ini yang termasuk lembaga antikorupsi nonpemerintah, kecuali...',
+        options: ['Indonesian Corruption Watch', 'Kontras', 'Imparsial', 'KPK', 'KPAI'],
+        correctIndex: 3,
+        explanation: 'Komisi Pemberantasan Korupsi (KPK) merupakan lembaga negara independen (pemerintah), bukan organisasi masyarakat sipil (LSM/nonpemerintah).'
+      },
+      {
+        id: 'PDF-TWK-13',
+        subtest: 'TWK',
+        topic: 'Bela Negara & Wawasan Nusantara',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Bentuk ketahanan nasional Indonesia yang memperhatikan kondisi geografis disebut sebagai...',
+        options: ['Island state', 'Archipelagic state', 'Common state', 'Nation state', 'Welfare state'],
+        correctIndex: 1,
+        explanation: 'Berdasarkan Deklarasi Djuanda dan UNCLOS 1982, Indonesia adalah negara kepulauan (archipelagic state) yang menyatukan wilayah darat dan perairan.'
+      },
+      {
+        id: 'PDF-TWK-14',
         subtest: 'TWK',
         topic: 'Bela Negara',
         difficulty: 'Sedang',
-        text: 'Ancaman nirmiliter di era modern dapat berbentuk disinformasi masif yang memecah belah kohesi sosial masyarakat. Peran strategis warga negara dalam implementasi kesadaran bela negara menghadapi situasi tersebut adalah...',
-        options: [
-          'Melakukan verifikasi fakta sebelum menyebarkan informasi serta membangun literasi digital yang sehat di lingkungan masyarakat',
-          'Menuntut pemerintah menutup seluruh akses media sosial internasional agar informasi tetap terkendali satu pintu',
-          'Membalas setiap unggahan provokatif dengan komentar keras demi membela kehormatan institusi negara',
-          'Menghindari seluruh diskusi mengenai kebijakan publik agar terhindar dari perbedaan pandangan politik',
-          'Menyerahkan sepenuhnya upaya penanggulangan berita bohong kepada aparat penegak hukum tanpa perlu berpartisipasi'
-        ],
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Kondisi tingginya tingkat pengangguran dalam suatu negara dapat mengancam...',
+        options: ['Pertahanan dan keamanan', 'Rekrutmen politik', 'Stabilitas politik', 'Budaya nasional', 'Sikap kemandirian bangsa'],
         correctIndex: 0,
-        explanation: 'Kesadaran bela negara dalam menghadapi ancaman non-fisik/siber diwujudkan melalui literasi digital, saring sebelum sharing, dan menjaga persatuan bangsa.'
+        explanation: 'Tingginya pengangguran memicu kerawanan sosial, kriminalitas, dan ketimpangan yang secara langsung mengancam stabilitas pertahanan dan keamanan nasional.'
       },
       {
-        id: 'TWK-04',
+        id: 'PDF-TWK-15',
         subtest: 'TWK',
-        topic: 'Pilar Negara (UUD NRI 1945)',
+        topic: 'Bela Negara',
         difficulty: 'Sedang',
-        text: 'Berdasarkan ketentuan Pasal 7A dan Pasal 7B UUD NRI Tahun 1945, pemberhentian Presiden dan/atau Wakil Presiden dalam masa jabatannya oleh MPR hanya dapat dilakukan apabila terbukti melakukan pelanggaran hukum berat setelah terlebih dahulu melalui proses...',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Undang-undang yang mengatur tentang usaha pembelaan dan pertahanan negara diatur dalam...',
+        options: ['UU No. 32 Tahun 2004', 'UU No. 3 Tahun 2002', 'UU No. 3 Tahun 2004', 'UU No. 32 Tahun 2002', 'UU No. 2 Tahun 2002'],
+        correctIndex: 1,
+        explanation: 'UU No. 3 Tahun 2002 mengatur tentang Pertahanan Negara, termasuk hak dan kewajiban warga negara dalam upaya bela negara.'
+      },
+      {
+        id: 'PDF-TWK-16',
+        subtest: 'TWK',
+        topic: 'Pertahanan Semesta',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Salah satu sifat usaha mempertahankan negara adalah bersifat semesta, maksudnya adalah...',
         options: [
-          'Persetujuan Dewan Pertimbangan Agung dan keputusan Mahkamah Agung secara tertutup',
-          'Usul DPR yang diajukan kepada Mahkamah Konstitusi untuk diperiksa, diadili, dan diputus terlebih dahulu',
-          'Referendum nasional yang diselenggarakan oleh Komisi Pemilihan Umum di seluruh provinsi',
-          'Rapat konsultasi antara pimpinan MPR, DPD, dan Badan Pemeriksa Keuangan',
-          'Dekrit bersama antara pimpinan DPR dan Mahkamah Agung atas dasar desakan publik'
+          'Melibatkan alam semesta',
+          'Dilakukan secara alami',
+          'Mempergunakan sumber daya alam seluruhnya',
+          'Keikutsertaan seluruh rakyat dan sumber daya nasional',
+          'Tidak memandang latar belakang rakyat dalam pembelaan negara'
+        ],
+        correctIndex: 3,
+        explanation: 'Sistem Pertahanan dan Keamanan Rakyat Semesta (Sishankamrata) melibatkan seluruh warga negara, wilayah, dan segenap sumber daya nasional.'
+      },
+      {
+        id: 'PDF-TWK-17',
+        subtest: 'TWK',
+        topic: 'Bela Negara',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Hakikat penyelenggaraan pertahanan negara didasarkan pada...',
+        options: [
+          'Kesadaran atas hak dan kewajiban warga negara',
+          'Kemampuan rakyat perlu pelatihan khusus',
+          'Pelaksanaan UUD 1945 sebagai kewajiban dasar warga negara',
+          'Ideologi Pancasila yang menjadi sumber kekuatan bangsa',
+          'Kemampuan aparatur negara (militer) dan sumber daya nasional'
+        ],
+        correctIndex: 0,
+        explanation: 'Menurut UU No. 3 Tahun 2002, hakikat pertahanan negara adalah segala upaya pertahanan bersifat semesta yang penyelenggaraannya didasarkan pada kesadaran atas hak dan kewajiban warga negara serta keyakinan pada kekuatan sendiri.'
+      },
+      {
+        id: 'PDF-TWK-18',
+        subtest: 'TWK',
+        topic: 'Landasan Hukum Bela Negara',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Berikut ini yang bukan termasuk landasan hukum kewajiban bela negara adalah...',
+        options: [
+          'UUD 1945 Pasal 27 ayat 3',
+          'UUD 1945 Pasal 30 ayat 1',
+          'UU No. 3 Tahun 2002',
+          'UUD 1945 Pasal 30 ayat 2',
+          'UU No. 21 Tahun 2003'
+        ],
+        correctIndex: 4,
+        explanation: 'UU No. 21 Tahun 2003 mengatur tentang Pengesahan Konvensi ILO No. 81 mengenai Pengawasan Ketenagakerjaan, bukan landasan hukum bela negara.'
+      },
+      {
+        id: 'PDF-TWK-19',
+        subtest: 'TWK',
+        topic: 'Implementasi Bela Negara',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Cinta terhadap bangsa merupakan salah satu upaya dalam pembelaan negara. Berikut ini contoh perwujudan cinta terhadap bangsa adalah...',
+        options: [
+          'Mengutamakan penggunaan produk dalam negeri karena mampu membangun perekonomian nasional',
+          'Lebih memilih produk luar negeri dengan kualitas tinggi',
+          'Menganggap bangsa sendiri lebih unggul derajatnya dibandingkan dengan bangsa lain',
+          'Mengutamakan hak dibandingkan kewajiban terhadap peranan warga negara',
+          'Melakukan imitasi terhadap segala bentuk perubahan dari bangsa lain'
+        ],
+        correctIndex: 0,
+        explanation: 'Bangga dan menggunakan produk buatan dalam negeri merupakan wujud nyata cinta tanah air dan penguatan kemandirian ekonomi bangsa.'
+      },
+      {
+        id: 'PDF-TWK-20',
+        subtest: 'TWK',
+        topic: 'Nilai Instrumental Pancasila',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Salah satu bentuk nilai instrumental dari Pancasila sebagai dasar negara adalah...',
+        options: [
+          'Sistem sosial masyarakat',
+          'Peraturan perundang-undangan',
+          'Sikap dan perilaku masyarakat',
+          'Pandangan hidup bangsa',
+          'Adanya adat istiadat daerah'
         ],
         correctIndex: 1,
-        explanation: 'Sesuai Pasal 7B UUD NRI 1945, usul pemberhentian Presiden/Wakil Presiden oleh DPR wajib diajukan terlebih dahulu kepada Mahkamah Konstitusi untuk memeriksa dan memutus pendapat DPR tersebut.'
+        explanation: 'Nilai instrumental Pancasila adalah penjabaran nilai-nilai dasar Pancasila ke dalam bentuk norma hukum tertulis seperti UUD 1945, TAP MPR, Undang-Undang, dan peraturan perundang-undangan lainnya.'
       },
       {
-        id: 'TWK-05',
+        id: 'PDF-TWK-21',
         subtest: 'TWK',
-        topic: 'Bahasa Indonesia Baku',
+        topic: 'Pilar Negara (UUD 1945)',
         difficulty: 'Sedang',
-        text: 'Cermati kalimat berikut: "Untuk mengefektifkan pelayanan keimigrasian, maka seluruh pemohon diimbau agar supaya melengkapi berkas persyaratan sebelum jadwal wawancara." Perbaikan kalimat tersebut agar menjadi kalimat efektif yang baku adalah...',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'NKRI merupakan negara yang berlandaskan Pancasila. Hal ini merupakan simpulan dari...',
         options: [
-          'Untuk mengefektifkan pelayanan keimigrasian, seluruh pemohon diimbau melengkapi berkas persyaratan sebelum jadwal wawancara.',
-          'Untuk mengefektifkan pelayanan keimigrasian, maka seluruh pemohon diimbau untuk melengkapi berkas persyaratan sebelum jadwal wawancara.',
-          'Demi untuk mengefektifkan pelayanan keimigrasian, seluruh pemohon diimbau agar melengkapi berkas persyaratan sebelum jadwal wawancara.',
-          'Dalam rangka mengefektifkan pelayanan keimigrasian, maka seluruh pemohon diimbau supaya melengkapi berkas sebelum wawancara.',
-          'Untuk mengefektifkan pelayanan keimigrasian, seluruh pemohon dihimbau agar supaya melengkapi berkas persyaratan sebelum wawancara.'
+          'Supersemar',
+          'Pancasila sila ke-3',
+          'Pembukaan UUD 1945 alinea ke-1',
+          'Pembukaan UUD 1945 alinea ke-2',
+          'Pembukaan UUD 1945 alinea ke-4'
+        ],
+        correctIndex: 4,
+        explanation: 'Pembukaan UUD 1945 alinea ke-4 memuat tujuan negara, bentuk negara Republik yang berkedaulatan rakyat, serta rumusan dasar negara Pancasila.'
+      },
+      {
+        id: 'PDF-TWK-22',
+        subtest: 'TWK',
+        topic: 'Pilar Negara (NKRI)',
+        difficulty: 'Mudah',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Bentuk pemerintahan dalam NKRI adalah...',
+        options: ['Oligarki', 'Monarki', 'Parlementer', 'Kesatuan', 'Republik'],
+        correctIndex: 4,
+        explanation: 'Sesuai Pasal 1 ayat (1) UUD 1945, Negara Indonesia ialah Negara Kesatuan (bentuk negara) yang berbentuk Republik (bentuk pemerintahan).'
+      },
+      {
+        id: 'PDF-TWK-23',
+        subtest: 'TWK',
+        topic: 'Hak dan Kewajiban Warga Negara',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Keseimbangan antara hak dan kewajiban dijamin dalam dasar negara dan UUD 1945. Keseimbangan tersebut memiliki arti...',
+        options: [
+          'Untuk mengatur batas hak asasi manusia',
+          'Mengatur kepentingan bersama',
+          'Sesuai dengan ketentuan',
+          'Pedoman harkat dan martabat manusia',
+          'Keberlangsungan kehidupan harmonis'
+        ],
+        correctIndex: 4,
+        explanation: 'Pelaksanaan hak dan kewajiban secara seimbang menciptakan ketertiban, keadilan, dan keberlangsungan kehidupan bermasyarakat yang harmonis.'
+      },
+      {
+        id: 'PDF-TWK-24',
+        subtest: 'TWK',
+        topic: 'Empat Pilar Kebangsaan',
+        difficulty: 'HOTS',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Polemik empat pilar kebangsaan yang digagas Taufik Kiemas mengalami problematika terhadap kedudukan...',
+        options: ['Pancasila', 'UUD 1945', 'NKRI', 'Bhinneka Tunggal Ika', 'Sistem Peradilan Nasional'],
+        correctIndex: 0,
+        explanation: 'Mahkamah Konstitusi (Putusan MK No. 100/PUU-XI/2013) menegaskan bahwa Pancasila berkedudukan sebagai dasar negara dan ideologi bangsa (fondasi utama), bukan sekadar salah satu pilar yang sejajar dengan pilar lainnya.'
+      },
+      {
+        id: 'PDF-TWK-25',
+        subtest: 'TWK',
+        topic: 'Kajian Ilmiah Pancasila',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Mengkaji Pancasila secara ilmiah dapat dilakukan pada aspek, kecuali...',
+        options: ['Metode', 'Sistem', 'Empiris', 'Objek', 'Subjek'],
+        correctIndex: 2,
+        explanation: 'Syarat pengetahuan ilmiah menurut Notonagoro meliputi berobjek, bermetode, bersistem, dan bersifat universal (bukan empiris semata).'
+      },
+      {
+        id: 'PDF-TWK-26',
+        subtest: 'TWK',
+        topic: 'Nilai Historis Pancasila',
+        difficulty: 'Mudah',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Secara historis, nilai-nilai Pancasila sudah mengakar dan endemik pada seluruh lapisan masyarakat Indonesia. Nilai tersebut adalah...',
+        options: ['Kebersamaan', 'Kekeluargaan', 'Gotong royong', 'Saling percaya', 'Religius'],
+        correctIndex: 2,
+        explanation: 'Ir. Soekarno menegaskan bahwa apabila Pancasila diperas menjadi ekasila, maka intisarinya adalah Gotong Royong.'
+      },
+      {
+        id: 'PDF-TWK-27',
+        subtest: 'TWK',
+        topic: 'Bhinneka Tunggal Ika',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Memupuk rasa nasionalisme kebangsaan bagi masyarakat Indonesia berdasarkan keberagaman suku, agama, ras, dan antargolongan agar...',
+        options: [
+          'Bangsa Indonesia mandiri',
+          'Moralitas bangsa terjaga',
+          'Tercipta kedaulatan bangsa',
+          'Identitas nasional terjaga',
+          'Tidak kehilangan kepribadian bangsa'
+        ],
+        correctIndex: 3,
+        explanation: 'Penguatan nasionalisme dalam kemajemukan menjaga keutuhan dan identitas nasional bangsa Indonesia di tengah pergaulan global.'
+      },
+      {
+        id: 'PDF-TWK-28',
+        subtest: 'TWK',
+        topic: 'Nasionalisme Soekarno',
+        difficulty: 'HOTS',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Nasionalisme yang lahir di Indonesia bukanlah nasionalisme Barat, melainkan nationalism of humanity yang dikemukakan oleh Ir. Soekarno yang berarti bahwa...',
+        options: [
+          'Kemanusiaan adalah satu',
+          'Kemanusiaan merupakan perbedaan yang harus dipertahankan',
+          'Karakter bangsa lahir dari kemanusiaan',
+          'Jiwa dan jati diri bangsa dipersatukan',
+          'Kemanusiaan adalah sebuah karakter'
         ],
         correctIndex: 0,
-        explanation: 'Kalimat efektif menghindari konjungsi ganda ("untuk ... maka" dan "agar supaya") serta menggunakan bentuk kata baku "diimbau" (bukan "dihimbau").'
+        explanation: 'Menurut Ir. Soekarno, nasionalisme Indonesia berpadu dengan internasionalisme/perikemanusiaan (kemanusiaan adalah satu), bukan chauvinisme yang sempit.'
+      },
+      {
+        id: 'PDF-TWK-29',
+        subtest: 'TWK',
+        topic: 'Integritas Kompetensi KPK',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Integritas berdasarkan kompetensi KPK memiliki pengertian bahwa...',
+        options: [
+          'Bertindak sesuai perkataan dan tindakan sesuai dengan nilai secara konsisten',
+          'Mutu, sifat, dan keadaan yang digambarkan secara utuh yang memancarkan kewibawaan',
+          'Patuh pada kode etik dalam perkataan dan perbuatan',
+          'Berkepribadian utuh yang merujuk pada nilai moral dan etika',
+          'Kepribadian yang membawa marwah bangsa dan negara sebagai identitas nasional'
+        ],
+        correctIndex: 0,
+        explanation: 'Dalam kamus kompetensi KPK, integritas adalah bertindak secara konsisten antara apa yang dikatakan dengan tingkah lakunya sesuai nilai-nilai yang dianut.'
+      },
+      {
+        id: 'PDF-TWK-30',
+        subtest: 'TWK',
+        topic: 'Sembilan Nilai Integritas',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Ada sembilan nilai integritas dalam antikorupsi yang terbagi dalam 3 aspek, yaitu...',
+        options: [
+          'Inti, sikap, dan etos kerja',
+          'Personal, perilaku, dan norma',
+          'Kepribadian, agama, dan etos kerja',
+          'Nilai, norma, dan kepribadian',
+          'Inti, personal, dan sikap'
+        ],
+        correctIndex: 0,
+        explanation: '9 nilai integritas KPK dibagi menjadi 3 aspek: Aspek Inti (jujur, disiplin, tanggung jawab), Aspek Sikap (adil, berani, peduli), dan Aspek Etos Kerja (kerja keras, mandiri, sederhana).'
       },
 
-      // --- TIU ---
+      // --- TIU (Sumber: Tryout_14_Paket_SKD_CPNS_3.pdf) ---
       {
-        id: 'TIU-01',
+        id: 'PDF-TIU-31',
         subtest: 'TIU',
-        topic: 'Silogisme & Penalaran Logis',
-        difficulty: 'HOTS',
-        text: 'Semua pegawai yang lulus uji kompetensi berhak mengikuti pelatihan kepemimpinan. Sebagian peserta pelatihan kepemimpinan mendapatkan penugasan luar negeri. Simpulan yang paling tepat adalah...',
-        options: [
-          'Semua pegawai yang lulus uji kompetensi mendapatkan penugasan luar negeri.',
-          'Sebagian pegawai yang lulus uji kompetensi mengikuti pelatihan kepemimpinan dan mungkin mendapatkan penugasan luar negeri.',
-          'Semua peserta pelatihan kepemimpinan adalah pegawai yang mendapatkan penugasan luar negeri.',
-          'Tidak ada pegawai yang lulus uji kompetensi yang mendapatkan penugasan luar negeri.',
-          'Sebagian pegawai yang tidak lulus uji kompetensi mendapatkan penugasan luar negeri.'
-        ],
-        correctIndex: 1,
-        explanation: 'Karena seluruh yang lulus uji kompetensi masuk himpunan peserta pelatihan, dan sebagian peserta pelatihan mendapat penugasan luar negeri, maka sebagian yang lulus uji kompetensi berpeluang mendapatkan penugasan luar negeri.'
+        topic: 'Verbal — Analogi',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'BAJAU : MEMUKUL = ...',
+        options: ['Provokasi : Gangguan', 'Marka : Garis', 'Kaki : Sepatu', 'Berangkat : Tiba', 'Baju : Kain'],
+        correctIndex: 0,
+        explanation: 'Hubungan sinonim/padanan makna: menurut KBBI, bajau berarti memukul (tindakan menyerang), sepadan dengan provokasi : gangguan.'
       },
       {
-        id: 'TIU-02',
+        id: 'PDF-TIU-32',
         subtest: 'TIU',
-        topic: 'Operasi Pecahan & Bilangan',
+        topic: 'Verbal — Analogi',
         difficulty: 'Sedang',
-        text: 'Hasil perhitungan dari [[3/4]] + [[2/3]] × [[9/8]] − [[1/2]] adalah...',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'MAKAN HATI : MENJADI BEBAN PIKIRAN = ...',
         options: [
-          '[[1/2]]',
-          '[[3/4]]',
-          '1',
-          '[[5/4]]',
-          '[[3/2]]'
+          'Kepala Batu : Menghargai',
+          'Lurus Hati : Iri',
+          'Mata Angin : Arah',
+          'Buah Tangan : Banyak Bicara',
+          'Muka Dua : Dermawan'
         ],
         correctIndex: 2,
-        explanation: 'Kerjakan perkalian terlebih dahulu: (2/3) × (9/8) = 18/24 = 3/4. Kemudian 3/4 + 3/4 − 1/2 = 6/4 − 2/4 = 4/4 = 1.'
+        explanation: 'Hubungan makna/definisi: makan hati bermakna menjadi beban pikiran, sebagaimana mata angin bermakna arah.'
       },
       {
-        id: 'TIU-03',
+        id: 'PDF-TIU-33',
         subtest: 'TIU',
-        topic: 'Interpretasi Tabel Data',
-        difficulty: 'HOTS',
-        text: 'Perhatikan tabel realisasi penerbitan dokumen paspor pada empat unit layanan berikut. Berdasarkan data pada tabel, unit layanan yang mengalami persentase peningkatan tertinggi dari Triwulan I ke Triwulan II adalah...',
-        visualType: 'table',
-        tableData: {
-          headers: ['Unit Layanan', 'Triwulan I', 'Triwulan II', 'Target Semester'],
-          rows: [
-            ['Unit A (Kota)', '400', '500', '950'],
-            ['Unit B (Pelabuhan)', '250', '350', '600'],
-            ['Unit C (Perbatasan)', '300', '390', '700'],
-            ['Unit D (Mal Pelayanan)', '500', '625', '1.150']
-          ]
-        },
-        options: [
-          'Unit A (Kota)',
-          'Unit B (Pelabuhan)',
-          'Unit C (Perbatasan)',
-          'Unit D (Mal Pelayanan)',
-          'Unit A dan Unit D sama tinggi'
-        ],
-        correctIndex: 1,
-        explanation: 'Persentase kenaikan: Unit A = (100/400) = 25%; Unit B = (100/250) = 40%; Unit C = (90/300) = 30%; Unit D = (125/500) = 25%. Tertinggi adalah Unit B sebesar 40%.'
-      },
-      {
-        id: 'TIU-04',
-        subtest: 'TIU',
-        topic: 'Geometri & Pengukuran',
-        difficulty: 'HOTS',
-        text: 'Perhatikan gambar bangun persegi ABCD dengan luas 144 cm² yang di dalamnya terdapat sebuah lingkaran menyinggung keempat sisi persegi tersebut. Luas daerah yang diarsir di luar lingkaran (dengan π = 3,14) adalah...',
-        visualType: 'geometry',
-        geometryType: 'square_circle',
-        options: [
-          '28,44 cm²',
-          '30,96 cm²',
-          '32,16 cm²',
-          '36,00 cm²',
-          '42,24 cm²'
-        ],
-        correctIndex: 1,
-        explanation: 'Luas persegi = 144 cm², maka sisi s = √144 = 12 cm. Diameter lingkaran d = 12 cm sehingga jari-jari r = 6 cm. Luas lingkaran = 3,14 × 6² = 113,04 cm². Luas arsir = 144 − 113,04 = 30,96 cm².'
-      },
-      {
-        id: 'TIU-05',
-        subtest: 'TIU',
-        topic: 'Figural Serial & Rotasi',
+        topic: 'Verbal — Analogi',
         difficulty: 'Sedang',
-        text: 'Perhatikan pola pergeseran elemen pada rangkaian gambar di bawah ini. Gambar yang paling tepat untuk melanjutkan pola pada kotak tanda tanya (?) adalah...',
-        visualType: 'figural',
-        figuralType: 'serial',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'PASAK : BAJI = ...',
+        options: ['Galat : Keliru', 'Derai : Ombak', 'Mangkus : Obat', 'Kadaluwarsa : Tepat', 'Pemerintah : Eksekutif'],
+        correctIndex: 0,
+        explanation: 'Hubungan sinonim: pasak bersinonim dengan baji, sebagaimana galat bersinonim dengan keliru.'
+      },
+      {
+        id: 'PDF-TIU-34',
+        subtest: 'TIU',
+        topic: 'Verbal — Analogi',
+        difficulty: 'Mudah',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'TIRANA : ALBANIA = ... : ...',
+        options: ['Manat : Azerbaijan', 'Botswana : Gaborone', 'Yuan : China', 'Santiago : Brazil', 'Luanda : Angola'],
+        correctIndex: 4,
+        explanation: 'Hubungan Ibu Kota : Negara. Tirana adalah ibu kota Albania, sebagaimana Luanda adalah ibu kota Angola.'
+      },
+      {
+        id: 'PDF-TIU-35',
+        subtest: 'TIU',
+        topic: 'Verbal — Silogisme',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Konvers pernyataan "Jika saya mengantuk maka saya akan tidur" adalah...',
         options: [
-          'Pilihan A (Panah mengarah ke Kiri Bawah, titik di Kanan Atas)',
-          'Pilihan B (Panah mengarah ke Kanan Atas, titik di Kiri Bawah)',
-          'Pilihan C (Panah mengarah ke Kiri Atas, titik di Kanan Bawah)',
-          'Pilihan D (Panah mengarah ke Kanan Bawah, titik di Kiri Atas)',
-          'Pilihan E (Panah mengarah ke Atas, titik di Tengah)'
+          'Jika tidak mengantuk, saya tidak tidur.',
+          'Saya mengantuk, saya nonton liga Inggris.',
+          'Saya tidak mengantuk dan saya tidak tidur.',
+          'Jika saya akan tidur maka saya mengantuk.',
+          'Jika saya tidak tidur maka saya tidak mengantuk.'
+        ],
+        correctIndex: 3,
+        explanation: 'Konvers dari implikasi (p → q) adalah (q → p): "Jika saya akan tidur maka saya mengantuk."'
+      },
+      {
+        id: 'PDF-TIU-36',
+        subtest: 'TIU',
+        topic: 'Verbal — Silogisme',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Pernyataan "Jika laut pasang maka tiang dermaga tenggelam" ekuivalen dengan...',
+        options: [
+          'Jika laut pasang maka dermaga tenggelam.',
+          'Jika laut pasang maka tiang dermaga tidak tenggelam.',
+          'Jika laut tidak pasang maka tiang dermaga tenggelam.',
+          'Jika laut tidak pasang maka tiang dermaga tidak tenggelam.',
+          'Jika tiang dermaga tidak tenggelam maka laut tidak pasang.'
+        ],
+        correctIndex: 4,
+        explanation: 'Implikasi (p → q) ekuivalen dengan kontraposisinya (~q → ~p): "Jika tiang dermaga tidak tenggelam maka laut tidak pasang."'
+      },
+      {
+        id: 'PDF-TIU-37',
+        subtest: 'TIU',
+        topic: 'Verbal — Silogisme',
+        difficulty: 'HOTS',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Diberikan pernyataan-pernyataan sebagai berikut: (1) Jika penguasaan matematika rendah maka sulit untuk menguasai IPA. (2) IPA tidak sulit dikuasai atau IPTEK tidak berkembang. (3) Jika IPTEK tidak berkembang maka negara akan semakin tertinggal. Simpulan yang tepat adalah...',
+        options: [
+          'Jika penguasaan matematika rendah maka negara akan semakin tertinggal.',
+          'Jika penguasaan matematika rendah maka IPTEK berkembang.',
+          'IPTEK dan IPA berkembang.',
+          'IPTEK dan IPA tidak berkembang.',
+          'Sulit untuk memajukan negara.'
         ],
         correctIndex: 0,
-        explanation: 'Setiap langkah, panah berputar 90° searah jarum jam (Kanan Atas → Kanan Bawah → Kiri Bawah), sedangkan titik hitam berpindah berlawanan arah secara diagonal ke sudut yang berseberangan.'
+        explanation: 'Premis (2) "IPA tidak sulit dikuasai atau IPTEK tidak berkembang" ekuivalen dengan "Jika IPA sulit dikuasai maka IPTEK tidak berkembang". Dengan silogisme berantai: Matematika rendah → IPA sulit → IPTEK tidak berkembang → Negara semakin tertinggal.'
+      },
+      {
+        id: 'PDF-TIU-38',
+        subtest: 'TIU',
+        topic: 'Verbal — Silogisme',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Diberikan pernyataan: (1) Jika Upik rajin belajar maka naik kelas. (2) Jika Upik tidak dapat hadiah maka tidak naik kelas. (3) Upik rajin belajar. Kesimpulan yang sah adalah...',
+        options: [
+          'Upik naik kelas',
+          'Upik dapat hadiah',
+          'Upik tidak dapat hadiah',
+          'Upik naik kelas dan dapat hadiah',
+          'Upik dapat hadiah atau naik kelas'
+        ],
+        correctIndex: 3,
+        explanation: 'Dari (1) & (3): Upik rajin belajar → Upik naik kelas. Kontraposisi (2): Jika naik kelas → dapat hadiah. Maka Upik naik kelas dan dapat hadiah.'
+      },
+      {
+        id: 'PDF-TIU-39',
+        subtest: 'TIU',
+        topic: 'Verbal — Penalaran Analitis',
+        difficulty: 'HOTS',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Film Bundaku Tersayang memecahkan rekor paling banyak ditonton orang. Sementara film Pencuri yang Baik Hati memperoleh 4 buah piala Citra. Film Rinduku Terpaut di Awan mendapat piala Citra dua lebih banyak dari film Pencuri Yang Baik Hati. Film Kisah Klasik mendapatkan 5 piala Citra. Manakah film terbaik berdasarkan piala Citra yang diperolehnya?',
+        options: [
+          'Rinduku Terpaut di Awan',
+          'Pencuri Yang Baik Hati',
+          'Bundaku Tersayang',
+          'Tersanjung',
+          'Kisah Klasik'
+        ],
+        correctIndex: 0,
+        explanation: 'Pencuri yang Baik Hati = 4 piala; Kisah Klasik = 5 piala; Rinduku Terpaut di Awan = 4 + 2 = 6 piala Citra (terbanyak).'
+      },
+      {
+        id: 'PDF-TIU-40',
+        subtest: 'TIU',
+        topic: 'Verbal — Penalaran Analitis',
+        difficulty: 'HOTS',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Ibu Dina ingin membeli polis asuransi jiwa dengan premi termurah. Harga polis Asuransi Bahagia lebih mahal dari Asuransi Asal Selamet, meski lebih murah dari Asuransi Seger Waras. Premi Asuransi Ayem Tentrem lebih murah dibandingkan Asuransi Asal Selamet, tetapi masih kalah murah dengan Asuransi Timbang Apes. Polis Asuransi mana yang memenuhi kriteria Ibu Dina?',
+        options: [
+          'Asuransi Timbang Apes',
+          'Asuransi Asal Selamet',
+          'Asuransi Ayem Tentrem',
+          'Asuransi Seger Waras',
+          'Asuransi Bahagia'
+        ],
+        correctIndex: 0,
+        explanation: 'Urutan dari termahal ke termurah: Seger Waras > Bahagia > Asal Selamet > Ayem Tentrem > Timbang Apes. Yang termurah adalah Asuransi Timbang Apes.'
+      },
+      {
+        id: 'PDF-TIU-43',
+        subtest: 'TIU',
+        topic: 'Numerik — Berhitung Pecahan',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Hasil dari 51% dari 576% dari [[22/576]] adalah...',
+        options: ['0,0221', '0,1122', '1,2452', '4,2248', '45,162'],
+        correctIndex: 1,
+        explanation: '[[51/100]] × [[576/100]] × [[22/576]] = [[51 × 22/10.000]] = [[1122/10.000]] = 0,1122.'
+      },
+      {
+        id: 'PDF-TIU-44',
+        subtest: 'TIU',
+        topic: 'Numerik — Aljabar Cepat',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Nilai dari (6 × 31)² − (201 − 14)² adalah...',
+        options: ['373', '186', '36', '-186', '-373'],
+        correctIndex: 4,
+        explanation: '186² − 187² = (186 − 187)(186 + 187) = (−1)(373) = −373.'
+      },
+      {
+        id: 'PDF-TIU-45',
+        subtest: 'TIU',
+        topic: 'Numerik — Pecahan & Desimal',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Nilai 37,5% dari 0,333... adalah...',
+        options: ['0,008', '0,015', '0,1', '0,125', '0,321'],
+        correctIndex: 3,
+        explanation: '37,5% = [[3/8]] dan 0,333... = [[1/3]]. Maka [[3/8]] × [[1/3]] = [[1/8]] = 0,125.'
+      },
+      {
+        id: 'PDF-TIU-46',
+        subtest: 'TIU',
+        topic: 'Numerik — Perbandingan Pecahan',
+        difficulty: 'Mudah',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Manakah nilai berikut yang terbesar?',
+        options: [
+          '[[1/3]] dari 24',
+          '[[2/7]] dari 28',
+          '[[1/9]] dari 72',
+          '[[1/4]] dari 32',
+          '[[2/3]] dari 15'
+        ],
+        correctIndex: 4,
+        explanation: 'Opsi A = 8, B = 8, C = 8, D = 8, sedangkan Opsi E = [[2/3]] × 15 = 10 (terbesar).'
+      },
+      {
+        id: 'PDF-TIU-48',
+        subtest: 'TIU',
+        topic: 'Numerik — Deret Angka',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Tentukan dua bilangan yang tepat untuk melengkapi deret berikut: 7, 12, 14, 16, 28, ..., 24, 112, 28, ...',
+        options: ['20, 48', '20, 56', '24, 48', '32, 48', '24, 56'],
+        correctIndex: 1,
+        explanation: 'Deret terdiri dari dua larik berselang-seling: larik ganjil dikali 2 (7, 14, 28, 56, 112) dan larik genap ditambah 4 (12, 16, 20, 24, 28). Bilangan yang hilang adalah 20 dan 56.'
+      },
+      {
+        id: 'PDF-TIU-53',
+        subtest: 'TIU',
+        topic: 'Numerik — Soal Cerita Aritmetika',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Seorang petani membeli beberapa ekor sapi dengan harga Rp45.000.000,00, kemudian dijual dengan harga Rp52.000.000,00. Petani tersebut mendapatkan untung Rp700.000,00 per ekor. Berapa ekor sapikah yang dibeli dan dijualnya itu?',
+        options: ['7 ekor', '8 ekor', '9 ekor', '10 ekor', '11 ekor'],
+        correctIndex: 3,
+        explanation: 'Total keuntungan = Rp52.000.000 − Rp45.000.000 = Rp7.000.000. Jumlah sapi = Rp7.000.000 ÷ Rp700.000 = 10 ekor.'
+      },
+      {
+        id: 'PDF-TIU-55',
+        subtest: 'TIU',
+        topic: 'Numerik — Perbandingan Berbalik Nilai',
+        difficulty: 'HOTS',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Satu tim yang terdiri atas 16 orang dapat menyelesaikan sebuah pekerjaan dalam 9 hari. Jika 4 orang dari tim tersebut tidak dapat bekerja karena sakit, berapa persen penambahan hari untuk menyelesaikan pekerjaan tersebut?',
+        options: ['12,5%', '25%', '33,33%', '40%', '60%'],
+        correctIndex: 2,
+        explanation: 'Sisa pekerja = 16 − 4 = 12 orang. Waktu baru = (16 × 9) ÷ 12 = 12 hari. Penambahan hari = 12 − 9 = 3 hari. Persentase penambahan = ([[3/9]]) × 100% = 33,33%.'
+      },
+      {
+        id: 'PDF-TIU-57',
+        subtest: 'TIU',
+        topic: 'Numerik — Jarak, Kecepatan, Waktu',
+        difficulty: 'HOTS',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Yono bersepeda ke sekolah dengan kecepatan 20 km/jam. Ternyata bekal Yono tertinggal sehingga Ibu Yono harus mengantarkan bekal tersebut. Jika Ibu Yono berangkat 10 menit kemudian mengendarai sepeda motor dengan kecepatan 30 km/jam, setelah berapa kilometer Ibu Yono menyusul Yono?',
+        options: ['5 km', '10 km', '15 km', '20 km', '25 km'],
+        correctIndex: 1,
+        explanation: 'Selisih waktu = 10 menit = [[1/6]] jam. Jarak yang sudah ditempuh Yono = 20 × [[1/6]] = [[10/3]] km. Waktu menyusul = ([[10/3]]) ÷ (30 − 20) = [[1/3]] jam. Jarak tempuh Ibu = 30 × [[1/3]] = 10 km.'
+      },
+      {
+        id: 'PDF-TIU-58',
+        subtest: 'TIU',
+        topic: 'Numerik — Pola Pecahan Teleskopik',
+        difficulty: 'HOTS',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Jika n bilangan bulat positif maka hasil dari (1 − [[1/2]])(1 − [[1/3]])(1 − [[1/4]])...(1 − [[1/n]]) adalah...',
+        options: ['[[2/n(n-1)]]', '[[1/n]]', '[[n-1/n]]', '[[2/n]]', '[[1/n+1]]'],
+        correctIndex: 1,
+        explanation: '([[1/2]]) × ([[2/3]]) × ([[3/4]]) × ... × ([[n-1/n]]). Seluruh pembilang dan penyebut yang berurutan saling mencoret menyisakan [[1/n]].'
       },
 
-      // --- TKP ---
+      // --- TKP (Sumber: Tryout_14_Paket_SKD_CPNS_3.pdf) ---
       {
-        id: 'TKP-01',
+        id: 'PDF-TKP-66',
+        subtest: 'TKP',
+        topic: 'Pelayanan Publik',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Saya sedang berkonsentrasi untuk melayani customer, tiba-tiba saya mendengar seseorang dari tempat antrean menelepon dengan suara sangat keras yang cukup mengganggu saya dan beberapa orang yang antre di sekelilingnya. Saya akan...',
+        options: [
+          'Menegur dan memintanya untuk meneruskan menelepon di luar ruangan',
+          'Membiarkannya saja sampai ditegur oleh orang-orang di sekitarnya',
+          'Memberikan kode kepada security untuk menegur dan mengingatkannya',
+          'Menegur dan memintanya untuk memelankan suaranya saat menelepon',
+          'Tetap berusaha fokus melakukan pelayanan seolah tidak terjadi apa-apa'
+        ],
+        weights: [4, 1, 3, 5, 2],
+        explanation: 'Dalam pelayanan publik, petugas perlu bertindak santun, asertif, dan solutif menjaga kenyamanan ruang tunggu tanpa mengusir warga secara berlebihan (Skor 5 pada opsi D).'
+      },
+      {
+        id: 'PDF-TKP-67',
+        subtest: 'TKP',
+        topic: 'Pelayanan Publik & Profesionalisme',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Kantor kami bekerja menggunakan sistem shift untuk melaksanakan pelayanan. Suatu hari teman saya terlambat datang saat jam kerja saya sudah habis, padahal pelanggan yang mengantre untuk mendapatkan pelayanan banyak. Langkah yang saya lakukan adalah...',
+        options: [
+          'Menggantikannya sampai dia datang dan akan memarahinya karena terlambat datang',
+          'Tetap melaksanakan pelayanan karena pelayanan tidak boleh terhenti',
+          'Melaporkan situasi kepada atasan dan meminta petunjuk lanjutan',
+          'Meminta teman yang sedang tidak melaksanakan pelayanan untuk menggantikan teman saya sampai dia datang',
+          'Segera menghubungi teman saya karena banyak orang sudah menunggunya untuk mendapatkan pelayanan'
+        ],
+        weights: [3, 5, 2, 1, 4],
+        explanation: 'Kontinuitas pelayanan publik kepada masyarakat adalah prioritas utama seorang aparatur meski jam shift telah berakhir (Skor 5 pada opsi B).'
+      },
+      {
+        id: 'PDF-TKP-68',
+        subtest: 'TKP',
+        topic: 'Pelayanan Publik',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Saat sedang melakukan pelayanan, tiba-tiba customer yang sedang saya layani mengatakan bahwa pelayanan saya kurang ramah dan menyenangkan. Padahal saya merasa sudah melakukan pelayanan yang sesuai dengan standar pelayanan dan berusaha seramah mungkin. Saya akan...',
+        options: [
+          'Menerima masukannya dan berusaha melayaninya lebih baik lagi',
+          'Menerima masukannya dan berusaha mempercepat pelayanannya',
+          'Memintanya untuk memasukkan keluhannya dalam kotak saran resmi untuk perbaikan instansi kami',
+          'Merasa tidak terima dan meminta teman untuk melanjutkan pelayanan kepadanya',
+          'Menanyakan kepadanya bagian mana dari pelayanan saya yang dirasa kurang olehnya'
+        ],
+        weights: [5, 4, 2, 1, 3],
+        explanation: 'Sikap terbuka terhadap kritik masyarakat dan langsung memperbaiki kualitas interaksi pelayanan menunjukkan orientasi pelayanan prima (Skor 5 pada opsi A).'
+      },
+      {
+        id: 'PDF-TKP-69',
         subtest: 'TKP',
         topic: 'Pelayanan Publik',
         difficulty: 'HOTS',
-        text: 'Saat jam istirahat siang baru saja dimulai, datang seorang lansia dari luar kota dengan kondisi fisik tampak lelah yang hendak mengurus dokumen mendesak karena harus segera berangkat berobat ke luar negeri besok pagi. Loket pelayanan lain sudah tutup sementara petugas piket belum kembali. Sikap Anda adalah...',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Seseorang datang ke kantor dari tempat yang jauh dan mengatakan sudah memiliki jadwal janji untuk mendapatkan pelayanan. Setelah saya melihat jadwal pelayanan, ternyata jadwal pelayanan untuknya masih besok dan saat ini sudah ada jadwal pelayanan lain yang harus dilakukan. Saya akan...',
         options: [
-          'Meminta lansia tersebut menunggu dengan sabar di ruang tunggu sampai jam istirahat selesai pukul 13.00 WIB agar sesuai SOP',
-          'Segera melayani dan membantu proses verifikasi berkas lansia tersebut terlebih dahulu dengan ramah sebelum melanjutkan istirahat',
-          'Menyarankan lansia tersebut untuk kembali keesokan harinya lebih pagi agar mendapatkan nomor antrean prioritas',
-          'Menghubungi petugas piket lewat telepon dan meminta lansia tersebut menunggu petugas piket datang',
-          'Mengarahkan lansia tersebut untuk mendaftar melalui aplikasi daring terlebih dahulu tanpa membantu pengisiannya'
+          'Tetap melayaninya dan menganggap dia sama dengan antrean yang lain',
+          'Memintanya untuk datang kembali keesokan harinya sesuai jadwal pelayanannya',
+          'Menghubungi atasan dan meminta arahan untuk tindak lanjutnya',
+          'Meminta teman yang sedang tidak ada pelayanan untuk melayaninya',
+          'Memintanya menunggu setelah saya menyelesaikan seluruh jadwal pelayanan hari ini dan akan melayaninya setelah itu'
         ],
-        weights: [2, 5, 1, 3, 4],
-        explanation: 'Dalam aspek Pelayanan Publik, kelompok rentan (lansia/kebutuhan mendesak) berhak memperoleh pelayanan responsif dan solutif tanpa menunda hak warga negara (Skor 5 pada opsi B).'
+        weights: [2, 1, 3, 4, 5],
+        explanation: 'Menghormati hak antrean terjadwal hari ini sekaligus tetap memberikan solusi empatik bagi warga yang sudah datang jauh setelah antrean utama selesai mencerminkan keadilan dan kepedulian publik (Skor 5 pada opsi E).'
       },
       {
-        id: 'TKP-02',
+        id: 'PDF-TKP-71',
         subtest: 'TKP',
         topic: 'Jejaring Kerja & Kolaborasi',
         difficulty: 'Sedang',
-        text: 'Tim kerja Anda mendapat tugas menyusun laporan evaluasi lintas divisi dengan tenggat waktu sangat singkat, namun salah satu divisi mitra lambat mengirimkan data karena perbedaan format pelaporan. Langkah yang Anda ambil adalah...',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Saya bekerja di bagian pelayanan sebuah perusahaan. Saat mendekati jam pulang, sudah tidak ada antrean pelayanan di meja saya, sementara saya melihat masih cukup banyak antrean pelayanan di meja teman saya. Saya akan...',
         options: [
-          'Melaporkan keterlambatan divisi tersebut kepada pimpinan agar tim Anda tidak disalahkan apabila laporan terlambat',
-          'Menunggu hingga divisi mitra mengirimkan data lengkap sesuai format yang telah ditentukan sejak awal',
-          'Proaktif berkoordinasi dengan PIC divisi mitra, membantu menyelaraskan format data bersama, dan menyepakati jadwal pengiriman bertahap',
-          'Mengisi bagian data divisi mitra menggunakan perkiraan tahun lalu agar laporan selesai tepat waktu',
-          'Mengirimkan surat teguran resmi kepada kepala divisi mitra karena menghambat kinerja tim Anda'
+          'Menutup pelayanan dan menggunakan waktu tersisa untuk beristirahat sambil menunggu jam pulang',
+          'Membereskan peralatan dan berkas pelayanan sambil menunggu barangkali ada antrean baru di meja pelayanan saya',
+          'Menghampiri meja teman saya dan membantunya melakukan pelayanan agar bisa selesai lebih cepat',
+          'Mengarahkan sebagian antrean untuk menuju meja pelayanan saya supaya pelayanan bisa berjalan lancar dan cepat selesai',
+          'Menanyakan kepada teman saya apakah membutuhkan bantuan saya untuk menyelesaikan antrean pelayanan'
         ],
-        weights: [2, 1, 5, 3, 4],
-        explanation: 'Jejaring kerja menuntut komunikasi proaktif, empati kolaboratif, dan pencarian solusi bersama untuk mencapai target organisasi (Skor 5 pada opsi C).'
+        weights: [1, 2, 5, 4, 3],
+        explanation: 'Inisiatif aktif membantu rekan kerja demi mempercepat penyelesaian antrean pelanggan menunjukkan kolaborasi dan kerja sama tim yang tinggi (Skor 5 pada opsi C).'
       },
       {
-        id: 'TKP-03',
+        id: 'PDF-TKP-72',
         subtest: 'TKP',
-        topic: 'Teknologi Informasi & Komunikasi',
+        topic: 'Pelayanan Publik',
         difficulty: 'Sedang',
-        text: 'Instansi Anda baru saja menerapkan sistem arsip digital terpadu menggantikan pencatatan manual. Beberapa rekan kerja senior tampak kesulitan mengoperasikannya sehingga pekerjaan tim melambat. Tindakan Anda adalah...',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Risma adalah seorang penjual daging di Pasar Manis yang dikenal memiliki banyak pelanggan karena selalu memberikan pelayanan yang ramah dan cepat. Suatu hari, Risma mendapat komplain dari pelanggan yang mendapati daging tidak sesuai dengan pesanannya dan baru diketahui setelah daging tersebut dimasak. Langkah yang akan Risma lakukan adalah...',
         options: [
-          'Fokus menyelesaikan bagian pekerjaan saya sendiri menggunakan sistem baru agar target individu tercapai',
-          'Membuat panduan ringkas langkah demi langkah dan meluangkan waktu mendampingi rekan senior hingga terbiasa menggunakan sistem baru',
-          'Mengusulkan kepada atasan agar rekan senior tetap diperbolehkan menggunakan cara manual seperti sebelumnya',
-          'Mengerjakan seluruh input data milik rekan senior agar proses tidak terhambat',
-          'Meminta bagian IT untuk mengadakan pelatihan ulang bulan depan sambil menunggu rekan senior belajar sendiri'
+          'Meminta maaf dan akan memberikan daging sesuai pesanan dengan setengah harga',
+          'Meminta maaf dan segera memberikan daging sesuai pesanan dan menganggap daging yang sebelumnya adalah bonus',
+          'Menerima komplain dan berjanji akan berusaha tidak akan melakukan kesalahan serupa lagi',
+          'Menerima komplain dan berjanji akan memberikan potongan harga pada pembelian daging berikutnya',
+          'Menerima komplain dan menganggap itu hal yang wajar mengingat pembeli yang begitu banyak'
         ],
-        weights: [3, 5, 1, 2, 4],
-        explanation: 'Adaptasi TIK yang optimal ditunjukkan dengan penguasaan teknologi sekaligus pemberdayaan rekan kerja melalui panduan praktis dan pendampingan (Skor 5 pada opsi B).'
+        weights: [3, 5, 2, 4, 1],
+        explanation: 'Tanggung jawab penuh atas kekeliruan layanan dan kompensasi langsung kepada pelanggan menjaga kepercayaan dan kepuasan publik (Skor 5 pada opsi B).'
       },
       {
-        id: 'TKP-04',
+        id: 'PDF-TKP-74',
         subtest: 'TKP',
         topic: 'Profesionalisme',
-        difficulty: 'HOTS',
-        text: 'Anda ditugaskan menyelesaikan analisis kebijakan yang membutuhkan ketelitian tinggi dalam dua hari, namun pada saat bersamaan atasan meminta Anda mewakili unit kerja dalam rapat koordinasi mendadak selama setengah hari. Sikap Anda adalah...',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Seorang karyawan yang lebih baru dari saya mendapatkan promosi yang sudah sangat lama saya idamkan. Padahal selama ini menurut saya dia bekerja biasa dan saya tidak melihat kinerja yang menonjol dari dirinya. Menurut saya...',
         options: [
-          'Menolak menghadiri rapat koordinasi karena tugas analisis kebijakan memiliki bobot penilaian lebih besar',
-          'Menghadiri rapat koordinasi dengan penuh tanggung jawab serta mengatur ulang jadwal lembur terukur agar analisis kebijakan tetap selesai tepat waktu dan akurat',
-          'Meminta rekan kerja lain untuk menyelesaikan analisis kebijakan sementara Anda menghadiri rapat',
-          'Menghadiri rapat sambil mengerjakan analisis kebijakan di laptop sehingga keduanya selesai bersamaan',
-          'Menyampaikan kepada atasan bahwa tenggat analisis kebijakan otomatis mundur karena adanya rapat mendadak'
+          'Pimpinan melihat kelebihan dari dirinya yang tidak bisa saya lihat',
+          'Dia memiliki koneksi yang lebih baik dari saya yang bisa membuatnya meraih promosi',
+          'Pimpinan telah salah memilihnya karena saya jauh lebih berpengalaman darinya',
+          'Dia lebih baik dari saya dalam hal menunjukkan eksistensi di mata pimpinan',
+          'Dia memiliki keberuntungan sehingga bisa mendapatkan posisi tersebut dalam waktu yang singkat'
         ],
-        weights: [1, 5, 3, 2, 4],
-        explanation: 'Profesionalisme mencerminkan kemampuan mengelola prioritas, menjaga kualitas hasil kerja, dan berkomitmen penuh terhadap amanah pimpinan (Skor 5 pada opsi B).'
+        weights: [5, 1, 2, 4, 3],
+        explanation: 'Sikap profesional dan dewasa ditunjukkan dengan berprasangka baik terhadap objektivitas pimpinan serta menjadikannya bahan introspeksi peningkatan diri (Skor 5 pada opsi A).'
       },
       {
-        id: 'TKP-05',
+        id: 'PDF-TKP-75',
         subtest: 'TKP',
-        topic: 'Anti-Radikalisme',
-        difficulty: 'HOTS',
-        text: 'Dalam sebuah grup diskusi daring internal pegawai, seorang anggota membagikan artikel yang mempertanyakan dasar negara Pancasila dan mengajak rekan lain untuk tidak mengikuti upacara bendera karena dianggap bertentangan dengan keyakinan tertentu. Respons Anda adalah...',
+        topic: 'Jejaring Kerja & Sosial Budaya',
+        difficulty: 'Sedang',
+        sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
+        text: 'Dalam susunan kepanitiaan sebuah acara, saya ditempatkan dalam satu bidang dengan seorang teman yang memiliki hubungan kurang baik dengan saya. Kami sudah tidak berkomunikasi dengan baik selama hampir dua tahun terakhir karena suatu masalah pada masa lalu. Saya akan...',
         options: [
-          'Keluar dari grup diskusi tersebut agar tidak terlibat dalam perdebatan yang sensitif',
-          'Memberikan tanggapan sejuk berbasis wawasan kebangsaan dan sumpah jabatan ASN, serta melaporkan konten tersebut kepada moderator/pembina kepegawaian',
-          'Menyerang balik anggota tersebut dengan kata-kata keras di dalam grup agar ia merasa malu',
-          'Mendiamkan unggahan tersebut karena setiap orang memiliki kebebasan berpendapat di ruang digital',
-          'Meneruskan tangkapan layar percakapan tersebut ke grup publik luar kantor agar menjadi viral'
+          'Berkomunikasi pada hal-hal yang menyangkut kepentingan acara tersebut saja',
+          'Melihat bagaimana respons yang dia berikan dan akan berkomunikasi sesuai respons tersebut',
+          'Membagi pekerjaan sehingga tidak perlu terlalu sering berkomunikasi',
+          'Mencoba aktif memulai komunikasi demi kelancaran acara tersebut',
+          'Meminta seorang teman sebagai perantara dalam komunikasi kami berdua'
         ],
-        weights: [2, 5, 1, 3, 4],
-        explanation: 'ASN wajib menjadi perekat pemersatu bangsa, merespons paham intoleran/radikal secara edukatif, dan melaporkannya melalui saluran pembinaan resmi (Skor 5 pada opsi B).'
+        weights: [4, 2, 3, 5, 1],
+        explanation: 'Mengesampingkan ego pribadi dan proaktif membangun komunikasi demi keberhasilan tugas tim mencerminkan kedewasaan jejaring kerja (Skor 5 pada opsi D).'
       }
     ];
 
@@ -405,16 +980,16 @@
       const savedGasUrl = safeStorageGet('ayocoba_gas_url') || DEFAULT_CLOUD_CONFIG.gasWebAppUrl || '';
       const savedGeminiKey = safeStorageGet('ayocoba_gemini_key') || DEFAULT_CLOUD_CONFIG.geminiApiKey || '';
       return {
-        currentUser: null, // null | { id, name, email, role, avatar }
-        authMode: 'user_login', // 'user_login' | 'user_register' | 'admin_login'
-        landingTab: 'portal', // 'portal' | 'ai_studio'
-        adminTab: 'schedules', // 'schedules' | 'monitor' | 'bank' | 'recap' | 'settings'
-        userView: 'dashboard', // 'dashboard' | 'lobby' | 'exam' | 'report'
+        currentUser: null,
+        authMode: 'user_login',
+        landingTab: 'portal',
+        adminTab: 'schedules',
+        userView: 'dashboard',
         selectedMonitorSessionId: '',
-        users: [], // Hanya peserta sungguhan (tanpa dummy)
+        users: [],
         questions: [...INITIAL_QUESTIONS],
-        sessions: [], // Hanya sesi yang dibuat Admin sungguhan (tanpa dummy)
-        results: [], // Hanya hasil ujian peserta sungguhan (tanpa dummy)
+        sessions: [],
+        results: [],
         liveProgress: {},
         activeSessionObj: null,
         examQuestions: [],
@@ -425,11 +1000,12 @@
         hideNavPanel: false,
         lastReport: null,
         aiPreviewQuestions: [],
-        aiAnalysisReport: null,
+        aiLoading: false,
+        pdfParsingProgress: '',
         mentorHistory: [
           {
             role: 'ai',
-            text: 'Halo! Saya AI Mentor SKD AyoCoba. Anda dapat meminta saya membedah materi TWK, trik cepat hitung TIU, maupun strategi menjawab TKP dengan skor 5.'
+            text: 'Halo! Saya AI Mentor SKD AyoCoba. Tanyakan konsep TWK, trik berhitung cepat TIU, atau strategi memilih jawaban poin 5 pada TKP!'
           }
         ],
         gasConfig: {
@@ -449,13 +1025,10 @@
       try {
         const parsed = JSON.parse(raw);
         const merged = { ...base, ...parsed };
-        // Pastikan selalu menggunakan URL GAS & Gemini Key jika sudah diisi di DEFAULT_CLOUD_CONFIG
-        if (!merged.gasConfig?.webAppUrl && DEFAULT_CLOUD_CONFIG.gasWebAppUrl) {
-          merged.gasConfig = { webAppUrl: DEFAULT_CLOUD_CONFIG.gasWebAppUrl, lastSyncStatus: 'Terhubung' };
-        }
-        if (!merged.aiConfig?.customApiKey && DEFAULT_CLOUD_CONFIG.geminiApiKey) {
-          merged.aiConfig = { customApiKey: DEFAULT_CLOUD_CONFIG.geminiApiKey };
-        }
+        const latestGas = safeStorageGet('ayocoba_gas_url') || DEFAULT_CLOUD_CONFIG.gasWebAppUrl;
+        const latestKey = safeStorageGet('ayocoba_gemini_key') || DEFAULT_CLOUD_CONFIG.geminiApiKey;
+        if (latestGas) merged.gasConfig = { webAppUrl: latestGas, lastSyncStatus: 'Terhubung' };
+        if (latestKey) merged.aiConfig = { customApiKey: latestKey };
         if (!Array.isArray(merged.questions) || merged.questions.length === 0) {
           merged.questions = [...INITIAL_QUESTIONS];
         }
@@ -472,7 +1045,7 @@
     }
 
     // =========================================================================
-    // 4. UTILITAS UI, FORMATTER VISUAL & TOAST NOTIFICATION
+    // 4. UTILITAS UI, FORMATTER PECAHAN & TOAST NOTIFICATION
     // =========================================================================
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -487,9 +1060,7 @@
       el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
       el.innerHTML = `<span>${escapeHtml(message)}</span><button onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100 font-bold">✕</button>`;
       container.appendChild(el);
-      setTimeout(() => {
-        if (el.parentElement) el.remove();
-      }, 4200);
+      setTimeout(() => { if (el.parentElement) el.remove(); }, 4500);
     }
 
     function escapeHtml(str) {
@@ -518,86 +1089,38 @@
       return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
     }
 
-    function renderQuestionVisual(q) {
-      if (!q || !q.visualType) return '';
-      if (q.visualType === 'table' && q.tableData) {
-        return `
-          <div class="my-4 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <table class="w-full text-xs sm:text-sm text-left">
-              <thead class="bg-navy-800 text-white">
-                <tr>
-                  ${q.tableData.headers.map(h => `<th class="px-4 py-2.5 font-bold">${escapeHtml(h)}</th>`).join('')}
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200">
-                ${q.tableData.rows.map((row, idx) => `
-                  <tr class="${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'}">
-                    ${row.map((cell, cIdx) => `<td class="px-4 py-2.5 ${cIdx === 0 ? 'font-semibold text-slate-800' : 'text-slate-700'}">${escapeHtml(cell)}</td>`).join('')}
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        `;
+    function buildInviteUrl(token = '') {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const params = new URLSearchParams();
+      if (AppState.gasConfig.webAppUrl) params.set('gas', AppState.gasConfig.webAppUrl);
+      if (token) params.set('token', token);
+      const qs = params.toString();
+      return qs ? `${baseUrl}?${qs}` : baseUrl;
+    }
+
+    window.copyInviteLink = function(token = '') {
+      const link = buildInviteUrl(token);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(() => {
+          showToast('Link undangan (otomatis terhubung ke server & token) disalin!', 'success');
+        }).catch(() => fallbackCopyText(link));
+      } else {
+        fallbackCopyText(link);
       }
-      if (q.visualType === 'geometry') {
-        return `
-          <div class="my-4 p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col items-center">
-            <svg viewBox="0 0 220 180" class="w-48 h-40">
-              <rect x="40" y="20" width="140" height="140" fill="#CBD5E1" stroke="#0F294A" stroke-width="2.5" />
-              <circle cx="110" cy="90" r="70" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.5" />
-              <line x1="110" y1="90" x2="180" y2="90" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3" />
-              <text x="135" y="84" font-size="11" font-weight="bold" fill="#0F294A">r = 6 cm</text>
-              <text x="26" y="16" font-size="11" font-weight="bold" fill="#0F294A">A</text>
-              <text x="184" y="16" font-size="11" font-weight="bold" fill="#0F294A">B</text>
-              <text x="184" y="172" font-size="11" font-weight="bold" fill="#0F294A">C</text>
-              <text x="26" y="172" font-size="11" font-weight="bold" fill="#0F294A">D</text>
-            </svg>
-            <span class="text-[11px] font-medium text-slate-500 mt-1">Ilustrasi Persegi ABCD (Luas = 144 cm²) dengan Lingkaran Singgung</span>
-          </div>
-        `;
-      }
-      if (q.visualType === 'figural') {
-        return `
-          <div class="my-4 p-4 rounded-2xl border border-slate-200 bg-slate-50">
-            <div class="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto">
-              <!-- Kotak 1 -->
-              <div class="aspect-square bg-white border-2 border-navy-800 rounded-xl flex items-center justify-center">
-                <svg viewBox="0 0 80 80" class="w-14 h-14">
-                  <line x1="22" y1="58" x2="56" y2="24" stroke="#0F294A" stroke-width="3.5" stroke-linecap="round" />
-                  <polygon points="58,22 46,24 56,34" fill="#0F294A" />
-                  <circle cx="22" cy="22" r="6" fill="#F59E0B" />
-                </svg>
-              </div>
-              <!-- Kotak 2 -->
-              <div class="aspect-square bg-white border-2 border-navy-800 rounded-xl flex items-center justify-center">
-                <svg viewBox="0 0 80 80" class="w-14 h-14">
-                  <line x1="22" y1="22" x2="56" y2="56" stroke="#0F294A" stroke-width="3.5" stroke-linecap="round" />
-                  <polygon points="58,58 56,46 46,56" fill="#0F294A" />
-                  <circle cx="58" cy="22" r="6" fill="#F59E0B" />
-                </svg>
-              </div>
-              <!-- Kotak 3 -->
-              <div class="aspect-square bg-white border-2 border-navy-800 rounded-xl flex items-center justify-center">
-                <svg viewBox="0 0 80 80" class="w-14 h-14">
-                  <line x1="58" y1="22" x2="24" y2="56" stroke="#0F294A" stroke-width="3.5" stroke-linecap="round" />
-                  <polygon points="22,58 34,56 24,46" fill="#0F294A" />
-                  <circle cx="58" cy="58" r="6" fill="#F59E0B" />
-                </svg>
-              </div>
-              <!-- Kotak 4 (?) -->
-              <div class="aspect-square bg-amber-50 border-2 border-dashed border-amber-500 rounded-xl flex items-center justify-center">
-                <span class="text-2xl font-black text-amber-600">?</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-      return '';
+    };
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Teks berhasil disalin ke clipboard!', 'success');
     }
 
     // =========================================================================
-    // 5. SINKRONISASI CLOUD GOOGLE APPS SCRIPT & TELEMETRI CAT REAL-TIME
+    // 5. SINKRONISASI CLOUD GOOGLE APPS SCRIPT & TELEMETRI REAL-TIME
     // =========================================================================
     async function pushCloudSync(action, payload) {
       const url = (AppState.gasConfig.webAppUrl || '').trim();
@@ -617,10 +1140,10 @@
 
     async function syncFromCloudGas(notify = false) {
       const url = (AppState.gasConfig.webAppUrl || '').trim();
-      if (!url || isCloudSyncing) return;
+      if (!url || isCloudSyncing) return false;
       isCloudSyncing = true;
       try {
-        const res = await fetch(`${url}?action=PULL_STATE&_t=${Date.now()}`);
+        const res = await fetch(`${url}?action=PULL_STATE&_t=${Date.now()}`, { cache: 'no-store' });
         const data = await res.json();
         if (data && data.status === 'ok') {
           let changed = false;
@@ -629,6 +1152,15 @@
             data.users.forEach(cu => {
               if (!AppState.users.some(u => u.email.toLowerCase() === cu.email.toLowerCase())) {
                 AppState.users.push(cu);
+                changed = true;
+              }
+            });
+          }
+
+          if (Array.isArray(data.questions) && data.questions.length > 0) {
+            data.questions.forEach(cq => {
+              if (!AppState.questions.some(q => q.id === cq.id)) {
+                AppState.questions.push(cq);
                 changed = true;
               }
             });
@@ -652,14 +1184,15 @@
                 if (AppState.userView === 'lobby' && liveSes.status === 'ACTIVE') {
                   isCloudSyncing = false;
                   savePersistentState();
+                  showToast('Administrator telah memulai ujian! Memasuki lembar soal...', 'success');
                   startUserExamSession(liveSes);
-                  return;
+                  return true;
                 }
                 if (AppState.userView === 'exam' && liveSes.status === 'ENDED') {
                   isCloudSyncing = false;
                   showToast('Sesi ujian telah diakhiri oleh Administrator.', 'warning');
                   finishUserExam(true);
-                  return;
+                  return true;
                 }
               }
             }
@@ -685,13 +1218,15 @@
               render();
             }
           }
-          if (notify) showToast('Sinkronisasi data akun, jadwal & telemetri berhasil!', 'success');
+          if (notify) showToast('Sinkronisasi server berhasil! Data terbaru sudah dimuat.', 'success');
+          return true;
         }
       } catch (e) {
-        if (notify) showToast('Gagal menarik data cloud. Pastikan GAS sudah di-deploy (Anyone).', 'warning');
+        if (notify) showToast('Gagal terhubung ke URL Google Apps Script. Pastikan Deploy akses = Anyone.', 'warning');
       } finally {
         isCloudSyncing = false;
       }
+      return false;
     }
 
     function syncUserTelemetry(status) {
@@ -715,6 +1250,12 @@
         pushCloudSync('SYNC_TELEMETRY', payload);
       }
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && AppState.gasConfig.webAppUrl) {
+        syncFromCloudGas(false);
+      }
+    });
 
     if (syncChannel) {
       syncChannel.onmessage = (ev) => {
@@ -743,23 +1284,8 @@
       };
     }
 
-    window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY && e.newValue) {
-        try {
-          const incoming = JSON.parse(e.newValue);
-          if (Array.isArray(incoming.sessions)) AppState.sessions = incoming.sessions;
-          if (Array.isArray(incoming.users)) AppState.users = incoming.users;
-          if (AppState.currentUser?.role === 'user' && AppState.userView === 'lobby' && AppState.activeSessionObj) {
-            const started = AppState.sessions.find(s => s.id === AppState.activeSessionObj.id && s.status === 'ACTIVE');
-            if (started) { startUserExamSession(started); return; }
-          }
-          if (AppState.currentUser?.role !== 'user' || AppState.userView !== 'exam') render();
-        } catch (err) {}
-      }
-    });
-
     // =========================================================================
-    // 6. AI ENGINE BERBASIS ANALISA BANK DATA (1–110 SOAL UNIK + MENTOR)
+    // 6. AI ENGINE (GEMINI API + 3 MODE VARIASI SOAL + PARSER PDF OTOMATIS)
     // =========================================================================
     function analyzeQuestionBank() {
       const bank = AppState.questions || [];
@@ -776,20 +1302,155 @@
       return {
         total: bank.length,
         counts,
-        topTopics: topTopics.length ? topTopics : ['Nasionalisme', 'Integritas', 'Silogisme', 'Numerik', 'Pelayanan Publik', 'Profesionalisme']
+        topTopics: topTopics.length ? topTopics : ['Nasionalisme', 'Integritas', 'Silogisme', 'Numerik', 'Pelayanan Publik']
       };
     }
 
-    function generateSmartBankDerivedQuestions(subtestFilter, count, focusTopic, sourceMode) {
-      const analysis = analyzeQuestionBank();
+    async function callGeminiApi(promptText, expectJson = false) {
+      const apiKey = (AppState.aiConfig.customApiKey || DEFAULT_CLOUD_CONFIG.geminiApiKey || '').trim();
+      if (!apiKey) return null;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const bodyObj = {
+        contents: [{ parts: [{ text: promptText }] }]
+      };
+      if (expectJson) {
+        bodyObj.generationConfig = { responseMimeType: 'application/json' };
+      }
+
+      const delays = [800, 1600, 3200];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyObj)
+          });
+          if (!res.ok) {
+            if (attempt < delays.length) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            return null;
+          }
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+          if (text) return text;
+        } catch (e) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+        }
+      }
+      return null;
+    }
+
+    function buildFallbackContextualMentorReply(prompt) {
+      const q = prompt.toLowerCase();
+      if (q.includes('twk') || q.includes('pancasila') || q.includes('uud') || q.includes('integritas') || q.includes('bela negara')) {
+        return 'Strategi Cepat TWK: (1) Bedakan nilai dasar (sila Pancasila), nilai instrumental (UUD 1945 & UU), dan nilai praksis (perilaku nyata sehari-hari). (2) Pada soal kasus integritas/gratifikasi, selalu pilih tindakan menolak pemberian yang berpotensi konflik kepentingan dan melaporkannya ke UPG/KPK. (3) Pada soal bela negara, utamakan partisipasi aktif warga negara sesuai profesi dan literasi digital.';
+      }
+      if (q.includes('tiu') || q.includes('silogisme') || q.includes('deret') || q.includes('pecahan') || q.includes('hitung') || q.includes('jarak')) {
+        return 'Trik Cepat TIU: (1) Silogisme: "Jika P maka Q" ekuivalen dengan kontraposisinya "Jika tidak Q maka tidak P". (2) Perbandingan berbalik nilai (pekerja vs hari): kalikan langsung orang × hari awal lalu bagi dengan sisa pekerja. (3) Jarak menyusul: Waktu susul = Selisih jarak awal ÷ Selisih kecepatan.';
+      }
+      if (q.includes('tkp') || q.includes('pelayanan') || q.includes('jejaring') || q.includes('radikalisme') || q.includes('profesional')) {
+        return 'Kunci Skor 5 TKP: (1) Pelayanan Publik: dahulukan kebutuhan masyarakat/kelompok rentan dengan solusi langsung tanpa melanggar aturan. (2) Jejaring Kerja: proaktif berkoordinasi dan membantu rekan lintas unit. (3) Anti-Radikalisme: tanggapi secara sejuk berbasis wawasan kebangsaan serta laporkan melalui jalur pembinaan resmi.';
+      }
+      return 'Panduan Belajar SKD CPNS: Pastikan memenuhi ketiga Passing Grade BKN (TWK ≥ 65, TIU ≥ 80, TKP ≥ 166). Alokasikan waktu maksimal 50–55 detik per soal: kerjakan TKP dan TWK terlebih dahulu untuk mengamankan poin pasti, lalu selesaikan TIU secara sistematis.';
+    }
+
+    // Mesin Generator 3 Mode Variasi Soal (Bank Soal / Analisa Variasi Bank Soal oleh AI / Soal Dibuat AI Langsung)
+    async function generateThreeModeQuestions(subtestFilter, count, focusTopic, variationMode) {
+      const bank = AppState.questions || [];
+      let pool = bank.filter(q => subtestFilter === 'ALL' || q.subtest === subtestFilter);
+      if (focusTopic) {
+        const topicMatch = pool.filter(q =>
+          (q.topic || '').toLowerCase().includes(focusTopic.toLowerCase()) ||
+          (q.text || '').toLowerCase().includes(focusTopic.toLowerCase())
+        );
+        if (topicMatch.length > 0) pool = topicMatch;
+      }
+
+      // MODE 1: Dari Bank Soal Asli (BANK_ONLY)
+      if (variationMode === 'BANK_ONLY') {
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        const picked = shuffled.slice(0, Math.min(count, shuffled.length)).map((item, idx) => ({
+          ...cloneAndMaybeShuffleOptions(item, true),
+          id: `BANK-PICK-${Date.now()}-${idx + 1}`,
+          originTag: 'Bank Soal Asli'
+        }));
+        if (picked.length < count) {
+          const extra = generateParametricHotsFromBank(subtestFilter, count - picked.length, focusTopic, 'Analisa Variasi Bank Soal');
+          return [...picked, ...extra];
+        }
+        return picked;
+      }
+
+      // MODE 2 & MODE 3: Coba panggil Gemini AI terlebih dahulu (untuk batch sampai 20 soal atau batch pertama)
+      const apiKey = (AppState.aiConfig.customApiKey || DEFAULT_CLOUD_CONFIG.geminiApiKey || '').trim();
+      let aiCreated = [];
+      if (apiKey) {
+        const aiBatchCount = Math.min(count, 15);
+        const sampleRefs = [...pool].sort(() => Math.random() - 0.5).slice(0, 4).map(s => `[${s.subtest} - ${s.topic}] ${s.text}`).join('\n');
+        const modeInstruction = variationMode === 'AI_VARIATION'
+          ? `Analisa pola, topik, dan gaya soal dari referensi Bank Soal berikut:\n${sampleRefs}\nLalu ciptakan ${aiBatchCount} soal VARIASI HOTS BARU yang sepola namun berbeda kasus/angka/redaksinya.`
+          : `Ciptakan ${aiBatchCount} soal HOTS SKD CPNS BARU LANGSUNG dari nol dengan kualitas standar BKN.`;
+
+        const jsonPrompt = `${modeInstruction}
+Subtes diminta: ${subtestFilter === 'ALL' ? 'Campuran proporsional TWK, TIU, dan TKP' : subtestFilter}.
+Topik fokus: ${focusTopic || 'Sesuai kisi-kisi resmi SKD CPNS'}.
+Kembalikan HANYA array JSON valid dengan format setiap elemen:
+{
+  "subtest": "TWK" | "TIU" | "TKP",
+  "topic": "Nama Topik",
+  "text": "Teks pertanyaan lengkap",
+  "options": ["Opsi A", "Opsi B", "Opsi C", "Opsi D", "Opsi E"],
+  "correctIndex": 0,
+  "weights": [5, 4, 3, 2, 1],
+  "explanation": "Pembahasan lengkap dan jelas"
+}
+Catatan: Untuk TWK dan TIU isi correctIndex (0-4) sesuai jawaban benar; untuk TKP isi weights berupa array 5 angka unik (1 sampai 5) sesuai bobot masing-masing opsi.`;
+
+        const rawJson = await callGeminiApi(jsonPrompt, true);
+        if (rawJson) {
+          try {
+            const parsed = JSON.parse(rawJson);
+            if (Array.isArray(parsed)) {
+              aiCreated = parsed
+                .filter(x => x && x.text && Array.isArray(x.options) && x.options.length === 5)
+                .map((x, idx) => ({
+                  id: `GEMINI-${Date.now()}-${idx + 1}`,
+                  subtest: ['TWK', 'TIU', 'TKP'].includes(x.subtest) ? x.subtest : 'TWK',
+                  topic: x.topic || focusTopic || 'HOTS SKD CPNS',
+                  difficulty: 'HOTS',
+                  originTag: variationMode === 'AI_VARIATION' ? 'Variasi AI (Gemini)' : 'Dibuat AI Langsung (Gemini)',
+                  text: x.text,
+                  options: x.options,
+                  correctIndex: typeof x.correctIndex === 'number' ? Math.min(4, Math.max(0, x.correctIndex)) : 0,
+                  weights: x.subtest === 'TKP' && Array.isArray(x.weights) && x.weights.length === 5 ? x.weights : (x.subtest === 'TKP' ? [5, 4, 3, 2, 1] : undefined),
+                  explanation: x.explanation || 'Pembahasan disusun oleh Gemini AI sesuai standar SKD BKN.'
+                }));
+            }
+          } catch (e) {}
+        }
+      }
+
+      if (aiCreated.length >= count) {
+        return aiCreated.slice(0, count);
+      }
+
+      // Lengkapi sisa kuota soal (hingga 110 soal) dengan mesin analitik HOTS berbasis Bank Data agar selalu tepat sejumlah `count`
+      const tagLabel = variationMode === 'AI_VARIATION' ? 'Analisa Variasi Bank Soal' : 'Soal HOTS AI Terstruktur';
+      const remaining = count - aiCreated.length;
+      const generatedRest = generateParametricHotsFromBank(subtestFilter, remaining, focusTopic, tagLabel);
+      return [...aiCreated, ...generatedRest];
+    }
+
+    function generateParametricHotsFromBank(subtestFilter, count, focusTopic, originTag) {
       const bank = AppState.questions || [];
       const results = [];
       const usedSignatures = new Set();
-
-      // Bank skenario parametrik unik untuk memperluas variasi berbasis topik Bank Data
-      const twkTopics = ['Nasionalisme Substantif', 'Integritas ASN', 'Bela Negara Digital', 'Pilar Negara UUD 1945', 'Bhinneka Tunggal Ika', 'Bahasa Indonesia Baku'];
-      const tiuTopics = ['Silogisme Kategoris', 'Penalaran Analitis', 'Deret Bilangan & Pola', 'Perbandingan Kuantitatif', 'Aritmetika Sosial', 'Interpretasi Data'];
-      const tkpTopics = ['Pelayanan Publik Responsif', 'Jejaring Kerja Lintas Unit', 'Sosial Budaya Inklusif', 'Teknologi Informasi & Komunikasi', 'Profesionalisme Kerja', 'Anti-Radikalisme'];
 
       const contexts = [
         'pelayanan keimigrasian terpadu', 'pengawasan lalu lintas orang asing', 'transformasi digital layanan publik',
@@ -798,163 +1459,128 @@
         'peningkatan indeks kepuasan masyarakat', 'pengamanan data dan informasi negara', 'pembinaan etika profesi aparatur'
       ];
 
-      let bankPool = bank.filter(q => subtestFilter === 'ALL' || q.subtest === subtestFilter);
-      if (focusTopic) {
-        const filteredByTopic = bankPool.filter(q =>
-          (q.topic || '').toLowerCase().includes(focusTopic.toLowerCase()) ||
-          (q.text || '').toLowerCase().includes(focusTopic.toLowerCase())
-        );
-        if (filteredByTopic.length > 0) bankPool = filteredByTopic;
-      }
-
-      // 1. Ambil kurasi dari Bank Data jika mode = 'BANK_ONLY' atau 'HYBRID'
-      const bankQuota = sourceMode === 'BANK_ONLY'
-        ? Math.min(count, bankPool.length)
-        : sourceMode === 'HYBRID'
-          ? Math.min(Math.ceil(count * 0.4), bankPool.length)
-          : 0;
-
-      const shuffledBank = [...bankPool].sort(() => Math.random() - 0.5);
-      for (let i = 0; i < bankQuota && results.length < count; i++) {
-        const item = shuffledBank[i];
-        usedSignatures.add(item.text.slice(0, 60));
-        results.push({
-          ...item,
-          id: `AI-CURATED-${Date.now()}-${results.length + 1}`,
-          originTag: 'Kurasi Bank Data'
-        });
-      }
-
-      // 2. Racik variasi soal HOTS baru berdasarkan pola & topik Bank Data hingga memenuhi target count (1-110)
       let attempt = 0;
-      while (results.length < count && attempt < count * 8) {
+      while (results.length < count && attempt < count * 10) {
         attempt++;
         const idx = results.length + 1;
         let sub = subtestFilter;
         if (sub === 'ALL') {
-          // Proporsi BKN (30 TWK : 35 TIU : 45 TKP)
           const mod = idx % 22;
           if (mod < 6) sub = 'TWK';
           else if (mod < 13) sub = 'TIU';
           else sub = 'TKP';
         }
 
+        const subPool = bank.filter(q => q.subtest === sub);
+        const refQ = subPool.length ? subPool[(idx + attempt) % subPool.length] : null;
+        const topic = focusTopic || (refQ ? refQ.topic : `${sub} Terapan`);
         const ctx = contexts[(idx * 7 + attempt) % contexts.length];
-        const seedNum1 = 12 + ((idx * 5 + attempt) % 45);
-        const seedNum2 = 4 + ((idx * 3 + attempt) % 16);
 
         let qObj = null;
         if (sub === 'TWK') {
-          const topic = focusTopic || twkTopics[(idx + attempt) % twkTopics.length];
-          const text = `[Analisa HOTS #${idx} — ${topic}] Dalam penyelenggaraan ${ctx}, seorang aparatur menghadapi dilema antara percepatan target kinerja unit dengan kepatuhan terhadap asas kepastian hukum dan keadilan sosial Pancasila. Langkah strategis yang paling mencerminkan nilai ${topic} adalah...`;
           qObj = {
-            id: `AI-TWK-${Date.now()}-${idx}`,
+            id: `VAR-TWK-${Date.now()}-${idx}`,
             subtest: 'TWK',
             topic,
             difficulty: 'HOTS',
-            originTag: 'Variasi AI Bank Data',
-            text,
+            originTag,
+            text: `[${originTag} #${idx} — ${topic}] Dalam penyelenggaraan ${ctx}, aparatur negara dituntut mengimplementasikan nilai ${topic} secara nyata di tengah tantangan disrupsi digital. Tindakan yang paling tepat dan konstitusional adalah...`,
             options: [
-              `Menjalankan prosedur ${ctx} secara transparan, akuntabel, dan berkeadilan sesuai koridor konstitusi tanpa kompromi penyimpangan`,
-              `Mempercepat proses administrasi dengan mengabaikan tahapan verifikasi formal demi mengejar penghargaan unit terbaik`,
-              `Menunda seluruh keputusan operasional hingga muncul instruksi tertulis baru meskipun merugikan hak masyarakat`,
-              `Memberikan diskresi khusus hanya kepada pihak yang memiliki kedekatan relasi dengan pimpinan instansi`,
-              `Menyerahkan sepenuhnya tanggung jawab pengambilan keputusan kepada staf pelaksana lapangan`
+              `Menjalankan tugas ${ctx} secara transparan, akuntabel, bebas dari konflik kepentingan, dan menjamin kesetaraan hak seluruh warga negara`,
+              `Mempercepat penyelesaian target unit dengan mengabaikan tahapan verifikasi prosedur baku`,
+              `Menunda pelayanan publik hingga terbit petunjuk teknis baru meskipun masyarakat membutuhkan layanan segera`,
+              `Memberikan perlakuan khusus kepada pihak yang memiliki kedekatan relasi dengan pejabat instansi`,
+              `Menyerahkan seluruh keputusan strategis kepada pihak eksternal di luar struktur pemerintahan`
             ],
             correctIndex: 0,
-            explanation: `Berdasarkan analisa topik ${topic} pada Bank Data (${analysis.total} referensi), ASN wajib memadukan efektivitas layanan dengan kepatuhan konstitusional dan keadilan bagi seluruh warga negara.`
+            explanation: `Implementasi ${topic} mewajibkan setiap ASN menjaga integritas, kepatuhan hukum, dan keadilan pelayanan bagi seluruh warga negara.`
           };
         } else if (sub === 'TIU') {
-          const topic = focusTopic || tiuTopics[(idx + attempt) % tiuTopics.length];
           if (idx % 3 === 0) {
-            const p1 = seedNum1 * 5;
-            const p2 = p1 + seedNum2 * 5;
-            const pct = Math.round(((p2 - p1) / p1) * 100);
-            const text = `[Analisa Kuantitatif #${idx} — ${topic}] Volume berkas pada sistem ${ctx} meningkat dari ${p1} berkas pada minggu pertama menjadi ${p2} berkas pada minggu kedua. Persentase peningkatan beban kerja pada unit tersebut adalah...`;
-            const correctOpt = `${pct}%`;
-            const opts = [
-              correctOpt,
-              `${pct + 5}%`,
-              `${Math.max(1, pct - 4)}%`,
-              `${pct + 10}%`,
-              `${Math.max(2, pct - 7)}%`
-            ];
+            const workers1 = 12 + (idx % 9) * 2;
+            const days1 = 15 + (attempt % 6) * 3;
+            const totalWork = workers1 * days1;
+            const divisors = [10, 12, 15, 18, 20, 24, 30].filter(d => d !== workers1 && totalWork % d === 0);
+            const workers2 = divisors[0] || workers1;
+            const days2 = Math.round(totalWork / workers2);
+            const diffDays = Math.abs(days2 - days1);
             qObj = {
-              id: `AI-TIU-${Date.now()}-${idx}`,
+              id: `VAR-TIU-${Date.now()}-${idx}`,
               subtest: 'TIU',
-              topic,
+              topic: 'Numerik — Perbandingan Berbalik Nilai',
               difficulty: 'HOTS',
-              originTag: 'Variasi AI Bank Data',
-              text,
-              options: opts,
+              originTag,
+              text: `[${originTag} #${idx}] Suatu proyek digitalisasi ${ctx} dapat diselesaikan oleh ${workers1} orang dalam waktu ${days1} hari. Jika jumlah pekerja diubah menjadi ${workers2} orang, berapa hari selisih waktu penyelesaian pekerjaan tersebut dibandingkan rencana awal?`,
+              options: [
+                `${diffDays} hari`,
+                `${diffDays + 2} hari`,
+                `${diffDays + 4} hari`,
+                `${Math.max(1, diffDays - 1)} hari`,
+                `${diffDays + 5} hari`
+              ],
               correctIndex: 0,
-              explanation: `Selisih kenaikan = ${p2} − ${p1} = ${p2 - p1} berkas. Persentase kenaikan = (${p2 - p1} / ${p1}) × 100% = ${pct}%.`
+              explanation: `Perbandingan berbalik nilai: (${workers1} × ${days1}) ÷ ${workers2} = ${days2} hari. Selisih waktu = |${days2} − ${days1}| = ${diffDays} hari.`
             };
           } else if (idx % 3 === 1) {
-            const a = 3 + (idx % 7);
-            const b = 2 + (attempt % 5);
-            const t1 = a;
-            const t2 = t1 + b;
-            const t3 = t2 + b + 1;
-            const t4 = t3 + b + 2;
-            const nextVal = t4 + b + 3;
-            const text = `[Analisa Deret #${idx} — ${topic}] Tentukan bilangan berikutnya pada pola capaian indeks layanan berikut: ${t1}, ${t2}, ${t3}, ${t4}, ...`;
+            const v1 = 20 + (idx % 5) * 10;
+            const v2 = v1 + 15;
+            const delayMin = 15;
+            const distStart = (v1 * delayMin) / 60;
+            const catchTimeHr = distStart / (v2 - v1);
+            const catchDist = Math.round(v2 * catchTimeHr * 10) / 10;
             qObj = {
-              id: `AI-TIU-${Date.now()}-${idx}`,
+              id: `VAR-TIU-${Date.now()}-${idx}`,
               subtest: 'TIU',
-              topic,
-              difficulty: 'Sedang',
-              originTag: 'Variasi AI Bank Data',
-              text,
+              topic: 'Numerik — Jarak & Kecepatan',
+              difficulty: 'HOTS',
+              originTag,
+              text: `[${originTag} #${idx}] Petugas A berangkat menuju lokasi ${ctx} dengan kecepatan ${v1} km/jam. Sebanyak 15 menit kemudian, Petugas B menyusul melalui rute yang sama dengan kecepatan ${v2} km/jam. Pada jarak berapa kilometer Petugas B tepat menyusul Petugas A?`,
               options: [
-                `${nextVal}`,
-                `${nextVal + 2}`,
-                `${nextVal - 1}`,
-                `${nextVal + 4}`,
-                `${nextVal - 3}`
+                `${catchDist} km`,
+                `${catchDist + 5} km`,
+                `${Math.max(2, catchDist - 3)} km`,
+                `${catchDist + 10} km`,
+                `${catchDist + 2.5} km`
               ],
               correctIndex: 0,
-              explanation: `Pola selisih antar suku bertingkat: +${b}, +${b + 1}, +${b + 2}, sehingga suku berikutnya ditambah ${b + 3} menjadi ${t4} + ${b + 3} = ${nextVal}.`
+              explanation: `Selisih jarak awal = ${v1} × (15/60) = ${distStart} km. Waktu susul = ${distStart} ÷ (${v2} − ${v1}) = ${catchTimeHr} jam. Jarak susul = ${v2} × ${catchTimeHr} = ${catchDist} km.`
             };
           } else {
-            const text = `[Analisa Logis #${idx} — ${topic}] Semua petugas pada unit ${ctx} wajib memiliki sertifikat kompetensi digital. Sebagian petugas yang memiliki sertifikat kompetensi digital ditugaskan menjadi mentor tim daerah. Simpulan yang tepat adalah...`;
             qObj = {
-              id: `AI-TIU-${Date.now()}-${idx}`,
+              id: `VAR-TIU-${Date.now()}-${idx}`,
               subtest: 'TIU',
-              topic,
-              difficulty: 'HOTS',
-              originTag: 'Variasi AI Bank Data',
-              text,
+              topic: 'Verbal — Silogisme & Kontraposisi',
+              difficulty: 'Sedang',
+              originTag,
+              text: `[${originTag} #${idx}] Jika sistem verifikasi ${ctx} berjalan optimal maka antrean pemohon berkurang. Ternyata antrean pemohon tidak berkurang. Simpulan yang paling sah adalah...`,
               options: [
-                `Sebagian petugas pada unit ${ctx} bertugas menjadi mentor tim daerah`,
-                `Semua petugas pada unit ${ctx} bertugas menjadi mentor tim daerah`,
-                `Tidak ada petugas unit ${ctx} yang menjadi mentor tim daerah`,
-                `Semua mentor tim daerah berasal dari luar unit ${ctx}`,
-                `Petugas yang tidak menjadi mentor tidak memiliki sertifikat kompetensi digital`
+                `Sistem verifikasi ${ctx} tidak berjalan optimal`,
+                `Sistem verifikasi ${ctx} berjalan optimal namun jumlah pemohon membeludak`,
+                `Sebagian loket ${ctx} ditutup sementara`,
+                `Jika antrean berkurang maka sistem berjalan optimal`,
+                `Tidak dapat ditarik kesimpulan`
               ],
               correctIndex: 0,
-              explanation: `Seluruh petugas unit ${ctx} merupakan bagian dari pemilik sertifikat kompetensi digital, dan sebagian pemilik sertifikat tersebut menjadi mentor tim daerah.`
+              explanation: 'Modus Tollens: Premis 1 (p → q), Premis 2 (~q), maka kesimpulan yang sah adalah ~p (sistem verifikasi tidak berjalan optimal).'
             };
           }
         } else {
-          const topic = focusTopic || tkpTopics[(idx + attempt) % tkpTopics.length];
-          const text = `[Analisa Situasional #${idx} — ${topic}] Saat melaksanakan tugas ${ctx}, terjadi gangguan sistem mendadak yang menyebabkan antrean pemohon menumpuk sementara pimpinan sedang berada di luar kantor. Tindakan paling efektif yang Anda lakukan adalah...`;
           qObj = {
-            id: `AI-TKP-${Date.now()}-${idx}`,
+            id: `VAR-TKP-${Date.now()}-${idx}`,
             subtest: 'TKP',
             topic,
             difficulty: 'HOTS',
-            originTag: 'Variasi AI Bank Data',
-            text,
+            originTag,
+            text: `[${originTag} #${idx} — ${topic}] Saat bertugas pada layanan ${ctx}, Anda mendapati sistem antrean daring mengalami gangguan sementara puluhan pemohon sudah menunggu sejak pagi. Sikap yang paling tepat Anda lakukan adalah...`,
             options: [
-              `Segera berkoordinasi dengan tim teknis untuk pemulihan sistem, memberikan informasi terbuka kepada pemohon, dan membuka jalur verifikasi manual sementara agar layanan tetap berjalan`,
-              `Menutup loket layanan sementara dan meminta seluruh pemohon pulang hingga sistem kembali normal keesokan harinya`,
-              `Menunggu arahan resmi dari pimpinan sebelum mengambil tindakan apa pun agar terhindar dari risiko kesalahan prosedur`,
-              `Meminta pemohon mengisi formulir keluhan daring tanpa memberikan kepastian waktu penyelesaian layanan`,
-              `Mendahulukan pemohon yang sudah mengenal staf kantor agar jumlah antrean terlihat berkurang`
+              `Segera berkoordinasi dengan tim IT untuk perbaikan, menyampaikan informasi secara terbuka dan santun kepada pemohon, serta membuka pencatatan manual sementara agar pelayanan tetap berjalan`,
+              `Menutup loket pelayanan dan meminta pemohon pulang hingga sistem kembali normal besok pagi`,
+              `Menunggu instruksi tertulis dari atasan tanpa memberikan penjelasan apa pun kepada pemohon yang mengantre`,
+              `Meminta pemohon menyampaikan keluhan melalui kotak saran tanpa memberikan solusi antrean saat itu`,
+              `Mendahulukan pemohon yang dikenal agar jumlah antrean di ruang tunggu cepat berkurang`
             ],
             weights: [5, 1, 3, 2, 4],
-            explanation: `Aspek ${topic} menilai inisiatif solutif, komunikasi empatik kepada publik, dan keberlanjutan pelayanan di tengah kendala operasional (Skor 5 pada opsi A).`
+            explanation: `Aspek ${topic} mengutamakan respons cepat, komunikasi empatik kepada publik, serta solusi operasional agar pelayanan tidak terhenti (Skor 5 pada opsi A).`
           };
         }
 
@@ -964,31 +1590,140 @@
           results.push(qObj);
         }
       }
-
       return results;
     }
 
-    async function callGeminiText(promptText) {
-      const apiKey = (AppState.aiConfig.customApiKey || DEFAULT_CLOUD_CONFIG.geminiApiKey || '').trim();
-      if (!apiKey) return null;
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }]
-          })
-        });
-        const data = await res.json();
-        return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
-      } catch (e) {
-        return null;
+    // =========================================================================
+    // 7. EKSTRAKSI & ANALISA FILE PDF OTOMATIS MASUK KE BANK SOAL
+    // =========================================================================
+    window.handlePdfBankUpload = async function(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      if (typeof pdfjsLib === 'undefined') {
+        showToast('Library pembaca PDF belum siap. Pastikan koneksi internet aktif.', 'error');
+        return;
       }
+
+      AppState.pdfParsingProgress = `Membaca file "${file.name}"...`;
+      render();
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const totalPages = pdf.numPages;
+        const maxPagesToRead = Math.min(totalPages, 80); // Baca hingga 80 halaman pertama per unggahan agar cepat & stabil
+        let fullText = '';
+
+        for (let p = 1; p <= maxPagesToRead; p++) {
+          if (p % 5 === 1 || p === maxPagesToRead) {
+            AppState.pdfParsingProgress = `Mengekstrak teks halaman ${p} dari ${maxPagesToRead} (${file.name})...`;
+            const progEl = document.getElementById('pdf-upload-status');
+            if (progEl) progEl.textContent = AppState.pdfParsingProgress;
+          }
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const pageStr = content.items.map(it => it.str).join(' ');
+          fullText += `\n${pageStr}`;
+        }
+
+        AppState.pdfParsingProgress = 'Menganalisa struktur soal, opsi A–E, subtes & kunci jawaban...';
+        const progEl = document.getElementById('pdf-upload-status');
+        if (progEl) progEl.textContent = AppState.pdfParsingProgress;
+
+        const extracted = parseQuestionsFromRawPdfText(fullText, file.name);
+
+        if (extracted.length === 0) {
+          AppState.pdfParsingProgress = '';
+          showToast('Tidak ditemukan pola soal pilihan ganda A–E yang terbaca pada PDF tersebut (pastikan PDF bukan hasil scan gambar tanpa teks).', 'warning');
+          render();
+          return;
+        }
+
+        // Hindari duplikasi soal yang teksnya sudah ada di Bank Soal
+        let newlyAdded = 0;
+        extracted.forEach(item => {
+          const exists = AppState.questions.some(q => q.text.slice(0, 65).toLowerCase() === item.text.slice(0, 65).toLowerCase());
+          if (!exists) {
+            AppState.questions.push(item);
+            newlyAdded++;
+          }
+        });
+
+        AppState.pdfParsingProgress = '';
+        savePersistentState();
+        pushCloudSync('SYNC_QUESTIONS', AppState.questions.filter(q => q.sourcePdf));
+        showToast(`Berhasil menganalisa "${file.name}": ${newlyAdded} soal baru ditambahkan ke Bank Soal (Total Bank: ${AppState.questions.length} soal)!`, 'success');
+        render();
+      } catch (err) {
+        AppState.pdfParsingProgress = '';
+        showToast('Terjadi kesalahan saat membaca file PDF: ' + (err.message || 'Format tidak didukung'), 'error');
+        render();
+      }
+    };
+
+    function parseQuestionsFromRawPdfText(rawText, fileName) {
+      // Rapikan spasi berlebih namun pertahankan pemisah nomor soal dan opsi A-E
+      const cleaned = rawText
+        .replace(/\r/g, ' ')
+        .replace(/\s+/g, ' ')
+        .replace(/Seleksi Kompetensi Dasar/gi, ' ')
+        .replace(/Paket Soal\s+Prediksi SKD\s+\d+/gi, ' ');
+
+      // Ekstrak kunci jawaban jika ada pola seperti "1. B" atau "Jawaban: B" di bagian pembahasan
+      const answerKeyMap = {};
+      const keyMatches = cleaned.matchAll(/(?:^|\s)(\d{1,3})\.\s*(?:Jawaban\s*:\s*)?([A-E])(?=\s|$|\.|,)/g);
+      for (const m of keyMatches) {
+        const num = parseInt(m[1], 10);
+        if (num >= 1 && num <= 110 && !answerKeyMap[num]) {
+          answerKeyMap[num] = ['A', 'B', 'C', 'D', 'E'].indexOf(m[2].toUpperCase());
+        }
+      }
+
+      // Tangkap blok soal: Nomor (1-110) + Teks Soal + A. ... B. ... C. ... D. ... E. ...
+      const questionRegex = /(?:^|\s)(\d{1,3})\.\s+([^]*?)(?=\sA\.\s)\sA\.\s+([^]*?)(?=\sB\.\s)\sB\.\s+([^]*?)(?=\sC\.\s)\sC\.\s+([^]*?)(?=\sD\.\s)\sD\.\s+([^]*?)(?=\sE\.\s)\sE\.\s+([^]*?)(?=(?:\s\d{1,3}\.\s)|(?:\sTes\s+(?:Wawasan|Inteligensi|Karakteristik))|$)/g;
+
+      const parsedList = [];
+      let match;
+      while ((match = questionRegex.exec(cleaned)) !== null && parsedList.length < 110) {
+        const qNum = parseInt(match[1], 10);
+        const qText = match[2].trim();
+        const optA = match[3].trim();
+        const optB = match[4].trim();
+        const optC = match[5].trim();
+        const optD = match[6].trim();
+        const optE = match[7].trim().slice(0, 260);
+
+        if (qText.length < 12 || optA.length < 1 || optE.length < 1) continue;
+
+        // Tentukan subtes otomatis berdasarkan nomor paket SKD (1-30 TWK, 31-65 TIU, 66-110 TKP) atau kata kunci
+        let subtest = 'TWK';
+        if (qNum >= 66 || /saya akan|sikap anda|langkah yang anda|customer|pelanggan|rekan kerja|atasan/i.test(qText)) {
+          subtest = 'TKP';
+        } else if ((qNum >= 31 && qNum <= 65) || /deret|persen|km\/jam|jika .* maka|konvers|ekuivalen|semua .* sebagian/i.test(qText)) {
+          subtest = 'TIU';
+        }
+
+        const detectedKeyIdx = answerKeyMap[qNum] !== undefined && answerKeyMap[qNum] >= 0 ? answerKeyMap[qNum] : 0;
+
+        parsedList.push({
+          id: `PDF-IMP-${Date.now()}-${qNum}-${parsedList.length + 1}`,
+          subtest,
+          topic: `Ekstrak PDF (${fileName.slice(0, 24)})`,
+          difficulty: 'HOTS',
+          sourcePdf: fileName,
+          text: qText,
+          options: [optA, optB, optC, optD, optE],
+          correctIndex: detectedKeyIdx,
+          weights: subtest === 'TKP' ? [5, 4, 3, 2, 1] : undefined,
+          explanation: `Soal nomor ${qNum} diekstrak otomatis dari dokumen "${fileName}" dan diklasifikasikan ke subtes ${subtest}.`
+        });
+      }
+
+      return parsedList;
     }
 
     // =========================================================================
-    // 7. MESIN PENYUSUN KERTAS UJIAN CAT (URUTAN BAKU BKN: TWK -> TIU -> TKP)
+    // 8. MESIN PENYUSUN KERTAS UJIAN CAT & KALKULASI PASSING GRADE BKN
     // =========================================================================
     function buildExamPaper(sessionObj) {
       const comp = sessionObj.comp || { twk: 5, tiu: 5, tkp: 5 };
@@ -1006,8 +1741,7 @@
           if (i < pool.length) {
             selected.push(cloneAndMaybeShuffleOptions(pool[i], isRandom));
           } else {
-            // Jika jumlah soal melebihi stok bank soal subtes tsb, AI otomatis meracik soal variasi dari Bank Data
-            const generated = generateSmartBankDerivedQuestions(sub, 1, '', 'AI_ONLY')[0];
+            const generated = generateParametricHotsFromBank(sub, 1, '', 'Analisa Variasi Bank Soal')[0];
             selected.push(generated);
           }
         }
@@ -1040,21 +1774,16 @@
       };
     }
 
-    // =========================================================================
-    // 8. KALKULASI NILAI PASSING GRADE BKN & GENERATE RAPOR PDF
-    // =========================================================================
     function calculateExamResult(questions, answers) {
       let rawTwk = 0, maxTwk = 0;
       let rawTiu = 0, maxTiu = 0;
       let rawTkp = 0, maxTkp = 0;
       const reviewItems = [];
-      const topicStats = {};
 
       questions.forEach((q, idx) => {
         const userAns = answers[idx];
         let earned = 0;
         let isCorrect = false;
-        let maxPoint = 5;
 
         if (q.subtest === 'TWK') {
           maxTwk += 5;
@@ -1073,21 +1802,9 @@
           rawTkp += earned;
         }
 
-        const tKey = `${q.subtest} — ${q.topic || 'Umum'}`;
-        if (!topicStats[tKey]) topicStats[tKey] = { earned: 0, max: 0 };
-        topicStats[tKey].earned += earned;
-        topicStats[tKey].max += maxPoint;
-
-        reviewItems.push({
-          number: idx + 1,
-          question: q,
-          userAns,
-          earned,
-          isCorrect
-        });
+        reviewItems.push({ number: idx + 1, question: q, userAns, earned, isCorrect });
       });
 
-      // Normalisasi ke skala standar BKN (TWK max 150, TIU max 175, TKP max 225)
       const normTwk = maxTwk > 0 ? Math.round((rawTwk / maxTwk) * 150) : 0;
       const normTiu = maxTiu > 0 ? Math.round((rawTiu / maxTiu) * 175) : 0;
       const normTkp = maxTkp > 0 ? Math.round((rawTkp / maxTkp) * 225) : 0;
@@ -1100,10 +1817,8 @@
 
       return {
         scores: { twk: normTwk, tiu: normTiu, tkp: normTkp, total },
-        rawScores: { twk: rawTwk, maxTwk, tiu: rawTiu, maxTiu, tkp: rawTkp, maxTkp },
         passing: { twk: passTwk, tiu: passTiu, tkp: passTkp, overallPassed },
-        reviewItems,
-        topicStats
+        reviewItems
       };
     }
 
@@ -1210,7 +1925,7 @@
       render();
     };
 
-    window.handleUserLogin = function(e) {
+    window.handleUserLogin = async function(e) {
       e.preventDefault();
       const email = (document.getElementById('login-email')?.value || '').trim().toLowerCase();
       const password = document.getElementById('login-pass')?.value || '';
@@ -1220,10 +1935,17 @@
         return;
       }
 
-      // Validasi ketat: hanya akun yang benar-benar terdaftar dan cocok email + kata sandinya yang diizinkan masuk
-      const found = (AppState.users || []).find(
+      // Tarik data akun terbaru dari server jika belum ditemukan secara lokal
+      let found = (AppState.users || []).find(
         u => u.role !== 'admin' && String(u.email || '').trim().toLowerCase() === email && String(u.password || '') === password
       );
+
+      if (!found && AppState.gasConfig.webAppUrl) {
+        await syncFromCloudGas(false);
+        found = (AppState.users || []).find(
+          u => u.role !== 'admin' && String(u.email || '').trim().toLowerCase() === email && String(u.password || '') === password
+        );
+      }
 
       if (!found) {
         showToast('Akses ditolak: akun tidak ditemukan atau kata sandi salah. Silakan daftar akun terlebih dahulu.', 'error');
@@ -1275,7 +1997,7 @@
     };
 
     // --- ADMIN SESSION CONTROLS ---
-    window.handleAdminCreateSession = function(e) {
+    window.handleAdminCreateSession = async function(e) {
       e.preventDefault();
       const title = document.getElementById('adm-ses-title').value.trim();
       const mode = document.getElementById('adm-ses-mode').value;
@@ -1310,56 +2032,67 @@
       AppState.sessions.push(newSes);
       AppState.selectedMonitorSessionId = newSes.id;
       savePersistentState();
-      pushCloudSync('SYNC_SESSIONS', AppState.sessions);
-      showToast(`Jadwal "${title}" dibuat & disinkronkan (Token: ${token})!`, 'success');
+      await pushCloudSync('SYNC_SESSIONS', AppState.sessions);
+      showToast(`Jadwal "${title}" dipublikasikan (Token: ${token})!`, 'success');
       render();
     };
 
-    window.adminStartSessionNow = function(id) {
+    window.adminStartSessionNow = async function(id) {
       const s = AppState.sessions.find(x => x.id === id);
       if (!s) return;
       s.status = 'ACTIVE';
       s.startedAt = Date.now();
       savePersistentState();
       broadcastSync('SESSION_START', s);
-      pushCloudSync('SYNC_SESSIONS', AppState.sessions);
-      showToast('Sesi ujian dimulai serentak & tersinkron ke seluruh peserta!', 'success');
+      await pushCloudSync('SYNC_SESSIONS', AppState.sessions);
+      showToast('Sesi ujian DIMULAI serentak & dikirim ke seluruh peserta!', 'success');
       render();
     };
 
-    window.adminEndSessionNow = function(id) {
+    window.adminEndSessionNow = async function(id) {
       const s = AppState.sessions.find(x => x.id === id);
       if (!s) return;
       s.status = 'ENDED';
       savePersistentState();
       broadcastSync('SESSION_END', s);
-      pushCloudSync('SYNC_SESSIONS', AppState.sessions);
-      showToast('Sesi ujian telah diakhiri & tersinkron.', 'info');
+      await pushCloudSync('SYNC_SESSIONS', AppState.sessions);
+      showToast('Sesi ujian telah diakhiri.', 'info');
       render();
     };
 
-    window.deleteAdminSession = function(id) {
+    window.deleteAdminSession = async function(id) {
       AppState.sessions = AppState.sessions.filter(s => s.id !== id);
       if (AppState.selectedMonitorSessionId === id) {
         AppState.selectedMonitorSessionId = AppState.sessions[0]?.id || '';
       }
       savePersistentState();
-      pushCloudSync('SYNC_SESSIONS', AppState.sessions);
-      showToast('Jadwal sesi dihapus & disinkronkan.', 'info');
+      await pushCloudSync('SYNC_SESSIONS', AppState.sessions);
+      showToast('Jadwal sesi dihapus.', 'info');
       render();
     };
 
     // --- USER EXAM & MANDIRI CONTROLS ---
-    window.handleJoinTokenSession = function(e) {
+    window.handleJoinTokenSession = async function(e) {
       e.preventDefault();
       const inputToken = (document.getElementById('user-token-input')?.value || '').trim().toUpperCase();
       if (!inputToken) {
         showToast('Masukkan kode token ujian terlebih dahulu.', 'warning');
         return;
       }
-      const found = AppState.sessions.find(s => s.token.toUpperCase() === inputToken);
+
+      // Tarik dulu data sesi terbaru dari server Google Apps Script sebelum memvalidasi token
+      if (AppState.gasConfig.webAppUrl) {
+        showToast('Memverifikasi kode token dengan server...', 'info');
+        await syncFromCloudGas(false);
+      }
+
+      const found = AppState.sessions.find(s => String(s.token || '').trim().toUpperCase() === inputToken);
       if (!found) {
-        showToast('Token tidak ditemukan. Pastikan Admin telah mempublikasikan sesi atau klik Segarkan.', 'error');
+        if (!AppState.gasConfig.webAppUrl) {
+          showToast('Token tidak ditemukan karena URL Google Apps Script belum terhubung. Minta Admin membagikan "Link Undangan Sesi" atau isi URL GAS.', 'error');
+        } else {
+          showToast('Token tidak ditemukan. Periksa kembali penulisan huruf/angka token dari Administrator.', 'error');
+        }
         return;
       }
       if (found.status === 'ENDED') {
@@ -1501,7 +2234,6 @@
       if (user.role === 'user') {
         AppState.results.unshift(report);
         syncUserTelemetry('SELESAI_UJIAN');
-        // Kirim Rapor PDF + Rekap Nilai ke Google Apps Script
         pushCloudSync('SEND_RAPOR_EMAIL', {
           userName: report.userName,
           userEmail: report.userEmail,
@@ -1522,19 +2254,24 @@
     };
 
     // =========================================================================
-    // 10. AI STUDIO, BANK SOAL PDF/TEKS, & PENGATURAN CLOUD
+    // 10. STUDIO AI (3 MODE VARIASI SOAL + MENTOR + TUTOR) & PENGATURAN CLOUD
     // =========================================================================
-    window.handleGenerateAiStudio = function(e) {
+    window.handleGenerateAiStudio = async function(e) {
       e.preventDefault();
+      if (AppState.aiLoading) return;
       const subtest = document.getElementById('ai-subtest').value;
       const count = Math.min(110, Math.max(1, parseInt(document.getElementById('ai-count').value || 10, 10)));
       const topic = document.getElementById('ai-topic').value.trim();
-      const sourceMode = document.getElementById('ai-source-mode').value;
+      const variationMode = document.getElementById('ai-source-mode').value;
 
-      AppState.aiAnalysisReport = analyzeQuestionBank();
-      AppState.aiPreviewQuestions = generateSmartBankDerivedQuestions(subtest, count, topic, sourceMode);
+      AppState.aiLoading = true;
+      render();
+
+      const generated = await generateThreeModeQuestions(subtest, count, topic, variationMode);
+      AppState.aiPreviewQuestions = generated;
+      AppState.aiLoading = false;
       savePersistentState();
-      showToast(`AI berhasil menyusun ${AppState.aiPreviewQuestions.length} soal HOTS unik berdasarkan analisa Bank Data!`, 'success');
+      showToast(`Berhasil menyiapkan ${generated.length} soal (${variationMode === 'BANK_ONLY' ? 'Bank Soal' : variationMode === 'AI_VARIATION' ? 'Analisa Variasi Bank Soal' : 'Dibuat AI Langsung'})!`, 'success');
       render();
     };
 
@@ -1563,11 +2300,12 @@
       startUserExamSession(aiSession, [...AppState.aiPreviewQuestions]);
     };
 
-    window.saveAiQuestionsToBank = function() {
+    window.saveAiQuestionsToBank = async function() {
       if (!AppState.aiPreviewQuestions.length) return;
       AppState.questions.push(...AppState.aiPreviewQuestions);
       savePersistentState();
-      showToast(`${AppState.aiPreviewQuestions.length} soal AI berhasil ditambahkan ke Bank Data utama!`, 'success');
+      await pushCloudSync('SYNC_QUESTIONS', AppState.questions.filter(q => q.sourcePdf || String(q.id).startsWith('GEMINI') || String(q.id).startsWith('IMP')));
+      showToast(`${AppState.aiPreviewQuestions.length} soal berhasil ditambahkan ke Bank Soal utama!`, 'success');
       render();
     };
 
@@ -1579,15 +2317,20 @@
       if (inputEl) inputEl.value = '';
 
       AppState.mentorHistory.push({ role: 'user', text: prompt });
+      AppState.mentorHistory.push({ role: 'ai', text: 'Sedang menganalisa pertanyaan Anda...', isPending: true });
       render();
 
-      const liveReply = await callGeminiText(
-        `Anda adalah AI Mentor spesialis CAT SKD CPNS Indonesia (TWK, TIU, TKP). Jawab dengan ringkas, terstruktur, dan praktis dalam bahasa Indonesia untuk pertanyaan berikut: ${prompt}`
+      const liveReply = await callGeminiApi(
+        `Anda adalah AI Mentor spesialis CAT SKD CPNS Indonesia (TWK, TIU, TKP). Jawab dengan ringkas, terstruktur, jelas, dan praktis dalam bahasa Indonesia untuk pertanyaan berikut:\n${prompt}`,
+        false
       );
 
-      const fallbackReply = `Berdasarkan pola soal CAT SKD BKN: (1) Untuk TWK, fokus pada penalaran kasus implementasi Pancasila, UUD 1945, dan integritas ASN bukan sekadar hafalan; (2) Untuk TIU, gunakan eliminasi opsi pada silogisme dan sederhanakan pecahan terlebih dahulu; (3) Untuk TKP, pilih tindakan yang paling proaktif, melayani publik, kolaboratif, dan taat aturan untuk meraih poin maksimal 5.`;
-
-      AppState.mentorHistory.push({ role: 'ai', text: liveReply || fallbackReply });
+      // Hapus indikator pending
+      AppState.mentorHistory = AppState.mentorHistory.filter(m => !m.isPending);
+      AppState.mentorHistory.push({
+        role: 'ai',
+        text: liveReply || buildFallbackContextualMentorReply(prompt)
+      });
       savePersistentState();
       render();
     };
@@ -1597,22 +2340,23 @@
       if (!item) return;
       const box = document.getElementById(`ai-explain-box-${itemIdx}`);
       if (!box) return;
-      box.innerHTML = `<div class="text-xs font-semibold text-navy-700 animate-pulse">AI Tutor sedang membedah konsep & trik cepat soal ini...</div>`;
+      box.innerHTML = `<div class="mt-2 text-xs font-semibold text-navy-700 animate-pulse">AI Tutor sedang membedah konsep & trik cepat soal ini...</div>`;
 
       const q = item.question;
-      const aiText = await callGeminiText(
-        `Bedah soal SKD CPNS (${q.subtest} - ${q.topic}) berikut secara singkat, jelaskan trik cepat menjawabnya, dan mengapa pembahasannya demikian:\nSoal: ${q.text}\nPembahasan: ${q.explanation}`
+      const aiText = await callGeminiApi(
+        `Bedah soal SKD CPNS (${q.subtest} - ${q.topic}) berikut secara singkat, jelaskan trik cepat menjawabnya, dan mengapa pembahasannya demikian:\nSoal: ${q.text}\nPembahasan: ${q.explanation}`,
+        false
       );
 
       box.innerHTML = `
         <div class="mt-2 p-3.5 rounded-2xl bg-navy-50 border border-navy-200 text-xs text-slate-800 leading-relaxed">
           <div class="font-extrabold text-navy-800 mb-1">Bedah Konsep & Trik Cepat AI Tutor:</div>
-          <div>${escapeHtml(aiText || `Inti Konsep (${q.topic}): ${q.explanation} — Tip cepat: identifikasi kata kunci utama pada kalimat terakhir soal sebelum membandingkan opsi jawaban.`)}</div>
+          <div>${escapeHtml(aiText || `Inti Konsep (${q.topic}): ${q.explanation} — Tip cepat: identifikasi kata kunci pada kalimat terakhir soal lalu eliminasi opsi yang bertentangan dengan asas utama.`)}</div>
         </div>
       `;
     };
 
-    window.handleImportTextQuestions = function() {
+    window.handleImportTextQuestions = async function() {
       const raw = document.getElementById('bulk-question-text')?.value.trim();
       const subtest = document.getElementById('bulk-subtest')?.value || 'TWK';
       if (!raw) {
@@ -1633,7 +2377,7 @@
           AppState.questions.push({
             id: `IMP-${Date.now()}-${idx}`,
             subtest,
-            topic: 'Impor Bank Soal',
+            topic: 'Impor Teks Bank Soal',
             difficulty: 'Sedang',
             text: qText,
             options: opts,
@@ -1646,38 +2390,39 @@
       });
       if (added > 0) {
         savePersistentState();
-        showToast(`Berhasil mengimpor ${added} soal baru ke Bank Data!`, 'success');
+        await pushCloudSync('SYNC_QUESTIONS', AppState.questions.filter(q => q.sourcePdf || String(q.id).startsWith('IMP')));
+        showToast(`Berhasil mengimpor ${added} soal baru ke Bank Soal!`, 'success');
         render();
       } else {
         showToast('Format belum terbaca. Pastikan tiap soal memiliki 1 baris pertanyaan dan 5 baris opsi A–E.', 'warning');
       }
     };
 
-    window.saveGasWebAppUrl = function() {
+    window.saveGasWebAppUrl = async function() {
       const val = document.getElementById('gas-url-input')?.value.trim() || '';
       AppState.gasConfig.webAppUrl = val;
       AppState.gasConfig.lastSyncStatus = val ? 'Tersimpan' : 'Belum dikonfigurasi';
       safeStorageSet('ayocoba_gas_url', val);
       savePersistentState();
       if (val) {
-        pushCloudSync('SYNC_SESSIONS', AppState.sessions);
-        syncFromCloudGas(true);
+        await pushCloudSync('SYNC_SESSIONS', AppState.sessions);
+        await syncFromCloudGas(true);
       } else {
         showToast('URL Google Apps Script dikosongkan.', 'info');
       }
       render();
     };
 
-    window.saveGeminiKey = function() {
+    window.saveGeminiKey = async function() {
       const val = document.getElementById('gemini-key-input')?.value.trim() || '';
       AppState.aiConfig.customApiKey = val;
       safeStorageSet('ayocoba_gemini_key', val);
       savePersistentState();
-      pushCloudSync('SAVE_CONFIG', {
+      await pushCloudSync('SAVE_CONFIG', {
         gasWebAppUrl: AppState.gasConfig.webAppUrl || '',
         geminiApiKey: val
       });
-      showToast('API Key Gemini disimpan & disinkronkan!', 'success');
+      showToast('API Key Gemini disimpan & disinkronkan ke seluruh perangkat!', 'success');
       render();
     };
 
@@ -1696,12 +2441,12 @@
     function getGasBackendCode() {
       return `/**
  * BACKEND GOOGLE APPS SCRIPT — AYOCOBA CAT SKD CPNS
- * Sinkronisasi Real-Time Akun, Jadwal Sesi, Telemetri Live, Hasil Tryout & Rapor PDF Gmail
+ * Sinkronisasi Real-Time Akun, Jadwal Sesi, Bank Soal PDF, Telemetri Live & Rapor PDF Gmail
  */
 function getOrCreateSpreadsheet() {
   var props = PropertiesService.getScriptProperties();
   var ssId = props.getProperty('AYOCOBA_SS_ID');
-  var ss;
+  var ss = null;
   if (ssId) {
     try { ss = SpreadsheetApp.openById(ssId); } catch (e) { ss = null; }
   }
@@ -1714,6 +2459,7 @@ function getOrCreateSpreadsheet() {
     ]);
     ss.insertSheet('Akun_Peserta').appendRow(['ID', 'Nama', 'Email', 'Password', 'Avatar', 'Waktu_Daftar']);
     ss.insertSheet('Jadwal_Sesi').appendRow(['ID', 'JSON_Data']);
+    ss.insertSheet('Bank_Soal_Custom').appendRow(['ID', 'JSON_Data']);
     ss.insertSheet('Config_Global').appendRow(['Key', 'Value']);
     ss.insertSheet('Telemetri_Live').appendRow(['Key', 'JSON_Data']);
   }
@@ -1755,6 +2501,13 @@ function doGet(e) {
         try { sessions.push(JSON.parse(sesRows[j][1])); } catch (err) {}
       }
     }
+    var qRows = getOrCreateSheet(ss, 'Bank_Soal_Custom', ['ID', 'JSON_Data']).getDataRange().getValues();
+    var questions = [];
+    for (var q = 1; q < qRows.length; q++) {
+      if (qRows[q][1]) {
+        try { questions.push(JSON.parse(qRows[q][1])); } catch (err) {}
+      }
+    }
     var cfgRows = getOrCreateSheet(ss, 'Config_Global', ['Key', 'Value']).getDataRange().getValues();
     var config = {};
     for (var k = 1; k < cfgRows.length; k++) {
@@ -1771,6 +2524,7 @@ function doGet(e) {
       status: 'ok',
       users: users,
       sessions: sessions,
+      questions: questions,
       config: config,
       telemetry: telemetry
     })).setMimeType(ContentService.MimeType.JSON);
@@ -1810,6 +2564,16 @@ function doPost(e) {
         sheetS.appendRow([s.id, JSON.stringify(s)]);
       });
       return ContentService.createTextOutput(JSON.stringify({ status: 'sessions_synced' })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (raw.action === 'SYNC_QUESTIONS' && Array.isArray(raw.payload)) {
+      var sheetQ = getOrCreateSheet(ss, 'Bank_Soal_Custom', ['ID', 'JSON_Data']);
+      sheetQ.clearContents();
+      sheetQ.appendRow(['ID', 'JSON_Data']);
+      raw.payload.forEach(function(item) {
+        sheetQ.appendRow([item.id, JSON.stringify(item)]);
+      });
+      return ContentService.createTextOutput(JSON.stringify({ status: 'questions_synced' })).setMimeType(ContentService.MimeType.JSON);
     }
 
     if (raw.action === 'SYNC_TELEMETRY' && raw.payload && raw.payload.key) {
@@ -1880,7 +2644,7 @@ function doPost(e) {
     }
 
     // =========================================================================
-    // 12. RENDERER HALAMAN UTAMA (LANDING PAGE + STUDIO AI + PORTAL LOGIN)
+    // 12. RENDERER HALAMAN UTAMA (LANDING PAGE + STUDIO AI 3 MODE + PORTAL LOGIN)
     // =========================================================================
     function renderLogoBrand(darkText = false) {
       return `
@@ -1928,13 +2692,12 @@ function doPost(e) {
                     Simulasi <span class="text-amber-400">CAT SKD CPNS</span> Terpadu & Real-Time
                   </h1>
                   <p class="mt-3 text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
-                    Platform latihan dan evaluasi seleksi CPNS berbasis komputer yang dirancang untuk mengukur kesiapan ambang batas TWK, TIU, dan TKP secara akurat, dilengkapi pembahasan otomatis serta analisis soal berbantuan kecerdasan buatan.
+                    Platform latihan dan evaluasi seleksi CPNS berbasis komputer untuk mengukur kesiapan ambang batas TWK, TIU, dan TKP secara akurat, lengkap dengan bank soal PDF HOTS, generator variasi soal AI, serta rapor pembahasan otomatis.
                   </p>
                 </div>
 
                 <!-- Stage Grafis Ilustrasi Melayang Bebas dengan Jarak Teratur -->
                 <div class="relative mt-8 pt-2 grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 items-center">
-                  <!-- Ilustrasi 1: Monitor CAT BKN -->
                   <div class="drift-1 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex flex-col items-center text-center shadow-lg">
                     <div class="w-11 h-11 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center mb-2">
                       <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2">
@@ -1946,7 +2709,6 @@ function doPost(e) {
                     <div class="text-[11px] text-slate-300 mt-0.5">Timer & Skor Real-Time</div>
                   </div>
 
-                  <!-- Ilustrasi 2: Wawasan Kebangsaan (TWK) -->
                   <div class="drift-2 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex flex-col items-center text-center shadow-lg sm:translate-y-3">
                     <div class="w-11 h-11 rounded-xl bg-sky-400/20 text-sky-300 flex items-center justify-center mb-2">
                       <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2">
@@ -1958,7 +2720,6 @@ function doPost(e) {
                     <div class="text-[11px] text-slate-300 mt-0.5">Pilar Negara & Integritas</div>
                   </div>
 
-                  <!-- Ilustrasi 3: Penalaran & Numerik (TIU) -->
                   <div class="drift-3 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex flex-col items-center text-center shadow-lg">
                     <div class="w-11 h-11 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center mb-2">
                       <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2">
@@ -1966,11 +2727,10 @@ function doPost(e) {
                         <path d="M9 9h.01M15 9h.01M8 14s1.5 2 4 2 4-2 4-2" />
                       </svg>
                     </div>
-                    <div class="text-xs font-extrabold text-white">TIU & Figural</div>
-                    <div class="text-[11px] text-slate-300 mt-0.5">Logika, Tabel & Geometri</div>
+                    <div class="text-xs font-extrabold text-white">TIU & Numerik</div>
+                    <div class="text-[11px] text-slate-300 mt-0.5">Logika, Pecahan & Deret</div>
                   </div>
 
-                  <!-- Ilustrasi 4: Karakteristik Pribadi (TKP) -->
                   <div class="drift-4 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex flex-col items-center text-center shadow-lg sm:col-start-1 sm:translate-x-4">
                     <div class="w-11 h-11 rounded-xl bg-purple-400/20 text-purple-300 flex items-center justify-center mb-2">
                       <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2">
@@ -1983,7 +2743,6 @@ function doPost(e) {
                     <div class="text-[11px] text-slate-300 mt-0.5">Skala Bobot 1 s.d. 5</div>
                   </div>
 
-                  <!-- Ilustrasi 5: Rapor & Ambang Batas -->
                   <div class="drift-5 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex flex-col items-center text-center shadow-lg col-span-2 sm:col-span-2 sm:ml-4">
                     <div class="w-11 h-11 rounded-xl bg-rose-400/20 text-rose-300 flex items-center justify-center mb-2">
                       <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2">
@@ -1993,14 +2752,20 @@ function doPost(e) {
                         <line x1="16" y1="17" x2="8" y2="17" />
                       </svg>
                     </div>
-                    <div class="text-xs font-extrabold text-white">Rapor PDF & Pembahasan Lengkap</div>
-                    <div class="text-[11px] text-slate-300 mt-0.5">Evaluasi Kelulusan Passing Grade Otomatis</div>
+                    <div class="text-xs font-extrabold text-white">Rapor PDF & Bank Soal Otomatis</div>
+                    <div class="text-[11px] text-slate-300 mt-0.5">Ekstraksi PDF & Evaluasi Passing Grade</div>
                   </div>
                 </div>
               </div>
 
               <!-- Right Card: Login / Daftar Peserta & Administrator -->
               <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200">
+                ${pendingInviteToken ? `
+                  <div class="mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-900 font-semibold">
+                    Undangan Sesi Terdeteksi (Token: <span class="font-black">${escapeHtml(pendingInviteToken)}</span>). Silakan masuk atau daftar akun untuk langsung bergabung!
+                  </div>
+                ` : ''}
+
                 <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-2xl mb-6">
                   <button onclick="switchAuthMode('user_login')" class="py-2.5 rounded-xl text-xs font-bold transition ${AppState.authMode === 'user_login' ? 'bg-navy-800 text-white shadow' : 'text-slate-600 hover:text-slate-900'}">
                     Masuk Peserta
@@ -2035,7 +2800,7 @@ function doPost(e) {
                   </form>
                 ` : AppState.authMode === 'admin_login' ? `
                   <h2 class="text-xl font-extrabold text-slate-900">Ruang Kontrol Administrator</h2>
-                  <p class="text-xs text-slate-500 mt-1 mb-5">Kelola jadwal token ujian, pantau peserta real-time, bank soal, dan sinkronisasi server.</p>
+                  <p class="text-xs text-slate-500 mt-1 mb-5">Kelola jadwal token ujian, pantau peserta real-time, unggah bank soal PDF, dan konfigurasi AI.</p>
                   <form onsubmit="handleAdminLogin(event)" class="space-y-4">
                     <div>
                       <label class="block text-xs font-bold text-slate-700 mb-1">Email Administrator</label>
@@ -2080,23 +2845,31 @@ function doPost(e) {
     function renderAiStudioSection(bankStats) {
       return `
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-          <!-- Generator Soal HOTS Berbasis Analisa Bank Data -->
+          <!-- Generator 3 Mode Variasi Soal HOTS -->
           <div class="bg-gradient-to-br from-navy-900 to-navy-800 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/10">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <span class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold">
-                AI BANK-DATA ANALYZER AKTIF (${bankStats.total} Referensi Soal)
+                BANK SOAL AKTIF: ${bankStats.total} SOAL (TWK: ${bankStats.counts.TWK} • TIU: ${bankStats.counts.TIU} • TKP: ${bankStats.counts.TKP})
               </span>
-              <span class="text-xs text-emerald-300 font-semibold">Kapasitas Maksimal: 1 s.d. 110 Soal Unik</span>
+              <span class="text-xs text-emerald-300 font-semibold">Kapasitas: 1 s.d. 110 Soal Unik</span>
             </div>
-            <h2 class="text-xl sm:text-2xl font-black">Ciptakan Paket Soal HOTS dari Analisa Bank Data</h2>
+            <h2 class="text-xl sm:text-2xl font-black">Studio AI Pembuat & Variasi Paket Soal SKD</h2>
             <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-3xl">
-              AI menganalisa struktur dan topik pada Bank Data aplikasi (TWK: ${bankStats.counts.TWK}, TIU: ${bankStats.counts.TIU}, TKP: ${bankStats.counts.TKP}) untuk menyajikan seleksi soal terbaik maupun variasi soal HOTS baru hingga 110 soal lengkap dengan pembahasan.
+              Pilih 3 sumber variasi soal sesuai kebutuhan belajar Anda: mengambil langsung dari Bank Soal (termasuk PDF), meracik variasi soal baru hasil analisa Bank Soal oleh AI, atau meminta AI menciptakan soal HOTS baru secara langsung.
             </p>
 
             <form onsubmit="handleGenerateAiStudio(event)" class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1.5">Subtes SKD</label>
-                <select id="ai-subtest" class="w-full px-3.5 py-3 rounded-2xl bg-white/10 border border-white/20 text-white text-sm font-semibold focus:outline-none">
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">1. Sumber Variasi Soal</label>
+                <select id="ai-source-mode" class="w-full px-3.5 py-3 rounded-2xl bg-white/10 border border-white/20 text-white text-xs sm:text-sm font-bold focus:outline-none">
+                  <option value="AI_DIRECT" class="text-slate-900">Soal Dibuat AI Langsung (Gemini AI)</option>
+                  <option value="AI_VARIATION" class="text-slate-900">Analisa Variasi Bank Soal oleh AI</option>
+                  <option value="BANK_ONLY" class="text-slate-900">Kurasi & Acak dari Bank Soal Asli</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">2. Subtes SKD</label>
+                <select id="ai-subtest" class="w-full px-3.5 py-3 rounded-2xl bg-white/10 border border-white/20 text-white text-xs sm:text-sm font-semibold focus:outline-none">
                   <option value="ALL" class="text-slate-900">Campuran (TWK / TIU / TKP)</option>
                   <option value="TWK" class="text-slate-900">Khusus TWK</option>
                   <option value="TIU" class="text-slate-900">Khusus TIU</option>
@@ -2104,29 +2877,21 @@ function doPost(e) {
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1.5">Sumber Analisa Soal</label>
-                <select id="ai-source-mode" class="w-full px-3.5 py-3 rounded-2xl bg-white/10 border border-white/20 text-white text-sm font-semibold focus:outline-none">
-                  <option value="HYBRID" class="text-slate-900">Kombinasi Bank Data + Variasi AI</option>
-                  <option value="AI_ONLY" class="text-slate-900">100% Variasi HOTS Baru Hasil Analisa</option>
-                  <option value="BANK_ONLY" class="text-slate-900">Seleksi Cerdas dari Bank Data</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1.5">Jumlah Soal (1–110)</label>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">3. Jumlah Soal (1–110)</label>
                 <div class="flex gap-2">
-                  <input id="ai-count" type="number" min="1" max="110" value="15" required class="w-full px-3.5 py-3 rounded-2xl bg-white/10 border border-white/20 text-white text-sm font-bold focus:outline-none" />
+                  <input id="ai-count" type="number" min="1" max="110" value="10" required class="w-full px-3.5 py-3 rounded-2xl bg-white/10 border border-white/20 text-white text-sm font-bold focus:outline-none" />
                   <button type="button" onclick="document.getElementById('ai-count').value=110" class="px-3 py-2 rounded-2xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 text-xs font-extrabold whitespace-nowrap">
                     Maks 110
                   </button>
                 </div>
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1.5">Fokus Topik (Opsional)</label>
-                <input id="ai-topic" type="text" placeholder="Misal: Silogisme, Integritas..." class="w-full px-3.5 py-3 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none" />
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">4. Fokus Topik (Opsional)</label>
+                <input id="ai-topic" type="text" placeholder="Misal: Integritas, Silogisme, Deret..." class="w-full px-3.5 py-3 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none" />
               </div>
               <div class="sm:col-span-2 lg:col-span-4">
-                <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-navy-900 font-extrabold text-sm shadow-lg transition">
-                  Analisa Bank Data & Racik Paket Soal Sekarang
+                <button type="submit" ${AppState.aiLoading ? 'disabled' : ''} class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 disabled:opacity-60 text-navy-900 font-extrabold text-sm shadow-lg transition">
+                  ${AppState.aiLoading ? 'AI Sedang Menyusun & Menganalisa Soal...' : 'Susun Paket Soal Sekarang'}
                 </button>
               </div>
             </form>
@@ -2136,17 +2901,17 @@ function doPost(e) {
             <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200">
               <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
                 <div>
-                  <h3 class="text-lg font-extrabold text-slate-900">Hasil Racikan AI (${AppState.aiPreviewQuestions.length} Soal Unik Siap Dikerjakan)</h3>
-                  <p class="text-xs text-slate-500">Topik dominan Bank Data: ${bankStats.topTopics.join(', ')}</p>
+                  <h3 class="text-lg font-extrabold text-slate-900">Paket Soal Siap Dikerjakan (${AppState.aiPreviewQuestions.length} Soal Unik)</h3>
+                  <p class="text-xs text-slate-500">Topik dominan Bank Soal: ${bankStats.topTopics.join(', ')}</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
                   ${AppState.currentUser?.role === 'admin' ? `
                     <button onclick="saveAiQuestionsToBank()" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold">
-                      Simpan ke Bank Data Utama
+                      Simpan ke Bank Soal Utama
                     </button>
                   ` : ''}
                   <button onclick="startAiGeneratedPractice()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">
-                    Mulai Kerjakan Paket Soal Ini (Mode CAT) →
+                    Mulai Kerjakan Paket Ini (Mode CAT) →
                   </button>
                 </div>
               </div>
@@ -2162,7 +2927,7 @@ function doPost(e) {
                 `).join('')}
                 ${AppState.aiPreviewQuestions.length > 15 ? `
                   <div class="text-center text-xs font-semibold text-slate-500 py-2">
-                    ... serta ${AppState.aiPreviewQuestions.length - 15} butir soal unik lainnya yang siap diujikan pada lembar CAT.
+                    ... serta ${AppState.aiPreviewQuestions.length - 15} butir soal unik lainnya siap dikerjakan pada lembar CAT.
                   </div>
                 ` : ''}
               </div>
@@ -2171,18 +2936,23 @@ function doPost(e) {
 
           <!-- AI Mentor Chat -->
           <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200">
-            <h3 class="text-base font-extrabold text-slate-900 mb-3">AI Mentor SKD — Konsultasi Materi & Trik Cepat</h3>
-            <div class="space-y-3 max-h-64 overflow-y-auto p-3 rounded-2xl bg-slate-50 border border-slate-200 mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-base font-extrabold text-slate-900">AI Mentor SKD — Tanya Jawab Materi & Trik Cepat</h3>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${AppState.aiConfig.customApiKey ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                ${AppState.aiConfig.customApiKey ? 'Gemini AI Live Aktif' : 'Mode Analisa SKD Bawaan'}
+              </span>
+            </div>
+            <div class="space-y-3 max-h-72 overflow-y-auto p-3 rounded-2xl bg-slate-50 border border-slate-200 mb-3">
               ${AppState.mentorHistory.map(m => `
                 <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
-                  <div class="max-w-xl px-4 py-2.5 rounded-2xl text-xs leading-relaxed ${m.role === 'user' ? 'bg-navy-800 text-white' : 'bg-white border border-slate-200 text-slate-800'}">
+                  <div class="max-w-xl px-4 py-2.5 rounded-2xl text-xs leading-relaxed ${m.role === 'user' ? 'bg-navy-800 text-white' : m.isPending ? 'bg-amber-50 border border-amber-200 text-amber-900 animate-pulse' : 'bg-white border border-slate-200 text-slate-800'}">
                     ${escapeHtml(m.text)}
                   </div>
                 </div>
               `).join('')}
             </div>
             <form onsubmit="handleMentorAsk(event)" class="flex gap-2">
-              <input id="mentor-input" type="text" placeholder="Tanyakan strategi TWK, rumus cepat TIU, atau trik TKP..." class="flex-1 px-4 py-3 rounded-2xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-600" />
+              <input id="mentor-input" type="text" placeholder="Ketik pertanyaan seputar TWK, TIU, atau TKP di sini..." class="flex-1 px-4 py-3 rounded-2xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-600" />
               <button type="submit" class="px-5 py-3 rounded-2xl bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-bold">Kirim</button>
             </form>
           </div>
@@ -2196,6 +2966,7 @@ function doPost(e) {
     function renderUserDashboard() {
       const user = AppState.currentUser;
       const myResults = AppState.results.filter(r => r.userId === user.id);
+      const tokenPrefill = pendingInviteToken || '';
 
       return `
         <div class="min-h-screen flex flex-col bg-slate-100">
@@ -2204,7 +2975,7 @@ function doPost(e) {
               ${renderLogoBrand(false)}
               <div class="flex items-center gap-3">
                 <button onclick="syncFromCloudGas(true)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">
-                  Segarkan Jadwal
+                  Segarkan Sesi
                 </button>
                 <div class="text-right hidden sm:block">
                   <div class="text-xs font-extrabold">${escapeHtml(user.name)}</div>
@@ -2224,10 +2995,10 @@ function doPost(e) {
                 <div>
                   <span class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-bold">UJIAN TERJADWAL ADMIN</span>
                   <h2 class="text-xl font-extrabold mt-3">Gabung Sesi via Token CAT</h2>
-                  <p class="text-xs text-slate-300 mt-1">Masukkan kode token yang diberikan Administrator untuk masuk ke Ruang Tunggu atau langsung mengerjakan soal.</p>
+                  <p class="text-xs text-slate-300 mt-1">Masukkan kode token dari Administrator untuk masuk ke Ruang Tunggu atau langsung memulai ujian.</p>
 
                   <form onsubmit="handleJoinTokenSession(event)" class="mt-5 space-y-3">
-                    <input id="user-token-input" type="text" placeholder="CONTOH: SKD2026" class="w-full px-4 py-3.5 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-center font-black tracking-widest uppercase focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                    <input id="user-token-input" type="text" value="${escapeHtml(tokenPrefill)}" placeholder="MASUKKAN KODE TOKEN" class="w-full px-4 py-3.5 rounded-2xl bg-white/10 border border-white/20 text-white placeholder-slate-400 text-center font-black tracking-widest uppercase focus:outline-none focus:ring-2 focus:ring-amber-400" />
                     <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-navy-900 font-extrabold text-sm shadow-lg transition">
                       Validasi Token & Masuk Sesi
                     </button>
@@ -2242,7 +3013,7 @@ function doPost(e) {
                         <div class="p-3 rounded-2xl bg-white/10 flex items-center justify-between gap-2 text-xs">
                           <div>
                             <div class="font-bold">${escapeHtml(s.title)}</div>
-                            <div class="text-[11px] text-slate-300">${s.mode} • ${s.questionCount} Soal • ${s.durationMinutes} Menit</div>
+                            <div class="text-[11px] text-slate-300">${s.mode} • ${s.questionCount} Soal • ${s.durationMinutes} Menit (${s.status})</div>
                           </div>
                           <button onclick="document.getElementById('user-token-input').value='${escapeHtml(s.token)}'" class="px-3 py-1.5 rounded-xl bg-amber-400 text-navy-900 font-extrabold text-[11px]">
                             Pakai Token
@@ -2254,12 +3025,12 @@ function doPost(e) {
                 ` : ''}
               </div>
 
-              <!-- Latihan Mandiri Kustom (AyoLatihan / AyoSimulasi 1–110 Soal) -->
+              <!-- Latihan Mandiri Kustom (1–110 Soal) -->
               <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-md border border-slate-200">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <div>
                     <h2 class="text-lg font-extrabold text-slate-900">Latihan Mandiri Kustom (1–110 Soal)</h2>
-                    <p class="text-xs text-slate-500">Atur sendiri mode ujian, komposisi soal dari Bank Data, dan durasi waktu latihan Anda.</p>
+                    <p class="text-xs text-slate-500">Atur sendiri mode ujian, komposisi soal dari Bank Soal PDF & AI, serta durasi waktu.</p>
                   </div>
                   <button type="button" onclick="document.getElementById('mandiri-twk').value=30; document.getElementById('mandiri-tiu').value=35; document.getElementById('mandiri-tkp').value=45; document.getElementById('mandiri-dur').value=100;" class="px-3 py-1.5 rounded-xl bg-navy-50 text-navy-800 text-xs font-bold hover:bg-navy-100">
                     Set Standar BKN (110 Soal / 100 Menit)
@@ -2277,19 +3048,19 @@ function doPost(e) {
                   <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div>
                       <label class="block text-xs font-bold text-slate-700 mb-1">Soal TWK</label>
-                      <input id="mandiri-twk" type="number" min="0" max="110" value="5" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-sm font-bold" />
+                      <input id="mandiri-twk" type="number" min="0" max="110" value="10" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-sm font-bold" />
                     </div>
                     <div>
                       <label class="block text-xs font-bold text-slate-700 mb-1">Soal TIU</label>
-                      <input id="mandiri-tiu" type="number" min="0" max="110" value="5" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-sm font-bold" />
+                      <input id="mandiri-tiu" type="number" min="0" max="110" value="10" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-sm font-bold" />
                     </div>
                     <div>
                       <label class="block text-xs font-bold text-slate-700 mb-1">Soal TKP</label>
-                      <input id="mandiri-tkp" type="number" min="0" max="110" value="5" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-sm font-bold" />
+                      <input id="mandiri-tkp" type="number" min="0" max="110" value="10" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-sm font-bold" />
                     </div>
                     <div>
                       <label class="block text-xs font-bold text-slate-700 mb-1">Waktu (Menit)</label>
-                      <input id="mandiri-dur" type="number" min="1" max="180" value="15" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-sm font-bold" />
+                      <input id="mandiri-dur" type="number" min="1" max="180" value="25" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-sm font-bold" />
                     </div>
                   </div>
                   <button type="submit" class="w-full py-3.5 rounded-2xl bg-navy-800 hover:bg-navy-900 text-white font-bold text-sm shadow-lg transition">
@@ -2299,7 +3070,7 @@ function doPost(e) {
               </div>
             </div>
 
-            <!-- Studio AI Soal & Tutor di Dashboard Peserta -->
+            <!-- Studio AI 3 Mode Variasi Soal & Mentor -->
             ${renderAiStudioSection(analyzeQuestionBank())}
 
             <!-- Riwayat Hasil Tryout Peserta -->
@@ -2366,7 +3137,7 @@ function doPost(e) {
               Anda telah terhubung pada paket <span class="font-bold text-amber-400">${escapeHtml(ses?.title || '')}</span> (${ses?.questionCount || 0} Soal • ${ses?.durationMinutes || 0} Menit).
             </p>
             <div class="mt-6 p-4 rounded-2xl bg-navy-950/60 border border-white/10 text-xs text-slate-200 leading-relaxed">
-              Layar Anda akan otomatis berpindah ke lembar soal tepat pada detik Administrator menekan tombol <b>Mulai Ujian Serentak</b>. Jangan menutup halaman ini.
+              Layar Anda akan otomatis berpindah ke lembar soal begitu Administrator menekan tombol <b>Mulai Ujian Serentak</b>. Sinkronisasi aktif setiap 2 detik.
             </div>
             <div class="mt-6 flex items-center justify-center gap-3">
               <button onclick="syncFromCloudGas(true)" class="px-4 py-2.5 rounded-xl bg-amber-400 text-navy-900 text-xs font-extrabold">
@@ -2418,7 +3189,6 @@ function doPost(e) {
 
           <!-- Exam Workspace -->
           <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 ${AppState.hideNavPanel ? 'lg:grid-cols-1' : 'lg:grid-cols-12'} gap-6 items-start">
-            <!-- Soal & Opsi -->
             <div class="${AppState.hideNavPanel ? 'lg:col-span-1' : 'lg:col-span-8'} bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200">
               <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
                 <div class="flex items-center gap-2">
@@ -2431,8 +3201,6 @@ function doPost(e) {
               <div class="mt-5 text-sm sm:text-base text-slate-800 leading-relaxed font-medium">
                 ${formatMathText(q.text)}
               </div>
-
-              ${renderQuestionVisual(q)}
 
               <div class="mt-6 space-y-3">
                 ${q.options.map((opt, oIdx) => {
@@ -2467,7 +3235,6 @@ function doPost(e) {
               </div>
             </div>
 
-            <!-- Panel Navigasi Nomor Soal -->
             ${!AppState.hideNavPanel ? `
               <aside class="lg:col-span-4 bg-white rounded-3xl p-5 shadow-md border border-slate-200">
                 <div class="flex items-center justify-between mb-3">
@@ -2527,7 +3294,6 @@ function doPost(e) {
           </header>
 
           <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-            <!-- Ringkasan Skor & Status Passing Grade -->
             <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200">
               <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100">
                 <div>
@@ -2563,7 +3329,6 @@ function doPost(e) {
               </div>
             </div>
 
-            <!-- Navigasi Warna Hijau = Benar & Merah = Salah + Pembahasan Lengkap -->
             <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200">
               <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <h3 class="text-lg font-extrabold text-slate-900">Koreksi Jawaban & Pembahasan Lengkap</h3>
@@ -2597,7 +3362,6 @@ function doPost(e) {
                         <span class="text-xs font-bold text-slate-500">${escapeHtml(q.subtest)} — ${escapeHtml(q.topic || '')}</span>
                       </div>
                       <p class="text-sm text-slate-900 font-medium leading-relaxed">${formatMathText(q.text)}</p>
-                      ${renderQuestionVisual(q)}
 
                       <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                         <div class="p-3 rounded-2xl bg-white border border-slate-200">
@@ -2631,13 +3395,13 @@ function doPost(e) {
     }
 
     // =========================================================================
-    // 14. RENDERER COMMAND CENTER ADMINISTRATOR (TERHUBUNG PENUH KE PESERTA)
+    // 14. RENDERER COMMAND CENTER ADMINISTRATOR
     // =========================================================================
     function renderAdminDashboard() {
       const tabs = [
         { id: 'schedules', label: '1. Jadwal & Token Ujian' },
         { id: 'monitor', label: '2. Pantau Live CAT' },
-        { id: 'bank', label: '3. Bank Soal & AI HOTS' },
+        { id: 'bank', label: '3. Bank Soal PDF & AI' },
         { id: 'recap', label: '4. Rekap Nilai & Peserta' },
         { id: 'settings', label: '5. Google Apps Script & AI' }
       ];
@@ -2659,7 +3423,6 @@ function doPost(e) {
                 </button>
               </div>
             </div>
-            <!-- Admin Navigation Tabs -->
             <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex gap-2 overflow-x-auto">
               ${tabs.map(t => `
                 <button onclick="AppState.adminTab='${t.id}'; savePersistentState(); render();" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${AppState.adminTab === t.id ? 'bg-amber-400 text-navy-900 shadow' : 'bg-white/10 text-white/80 hover:text-white'}">
@@ -2683,15 +3446,14 @@ function doPost(e) {
     function renderAdminSchedulesTab() {
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Form Buat Sesi Baru -->
           <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-md border border-slate-200">
             <h2 class="text-lg font-extrabold text-slate-900">Buat Sesi & Token Ujian Baru</h2>
-            <p class="text-xs text-slate-500 mt-1 mb-4">Sesi yang dibuat otomatis tersinkron ke seluruh perangkat peserta.</p>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Gunakan tombol <b>Salin Link Undangan</b> setelah membuat sesi agar peserta otomatis terhubung ke server & token.</p>
 
             <form onsubmit="handleAdminCreateSession(event)" class="space-y-3.5">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nama Paket Sesi Ujian</label>
-                <input id="adm-ses-title" type="text" required placeholder="Contoh: Tryout Akbar SKD Gelombang 1" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-sm" />
+                <input id="adm-ses-title" type="text" required placeholder="Contoh: Tryout SKD Gelombang 1" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 text-sm" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
@@ -2730,7 +3492,6 @@ function doPost(e) {
             </form>
           </div>
 
-          <!-- Daftar Jadwal Sesi -->
           <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-md border border-slate-200">
             <h3 class="text-lg font-extrabold text-slate-900 mb-4">Daftar Sesi Terdaftar (${AppState.sessions.length})</h3>
             ${AppState.sessions.length === 0 ? `
@@ -2753,6 +3514,9 @@ function doPost(e) {
                       </div>
                     </div>
                     <div class="flex flex-wrap gap-2">
+                      <button onclick="copyInviteLink('${escapeHtml(s.token)}')" class="px-3 py-2 rounded-xl bg-navy-100 hover:bg-navy-200 text-navy-900 text-xs font-extrabold">
+                        Salin Link Undangan
+                      </button>
                       ${s.status === 'WAITING' ? `
                         <button onclick="adminStartSessionNow('${s.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
                           Mulai Ujian Serentak
@@ -2800,7 +3564,7 @@ function doPost(e) {
 
           ${liveItems.length === 0 ? `
             <div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-500">
-              Belum ada peserta yang masuk ke sesi ini. Bagikan kode token sesi kepada peserta agar muncul secara otomatis di sini.
+              Belum ada peserta yang masuk ke sesi ini. Bagikan kode token sesi atau Link Undangan kepada peserta agar muncul secara otomatis di sini.
             </div>
           ` : `
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -2829,11 +3593,34 @@ function doPost(e) {
       const bankStats = analyzeQuestionBank();
       return `
         <div class="space-y-6">
+          <!-- Upload & Analisa File PDF Otomatis ke Bank Soal -->
+          <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">EKSTRAKTOR PDF OTOMATIS</span>
+                <h2 class="text-lg font-extrabold text-slate-900 mt-1.5">Unggah File PDF Soal CPNS ke Bank Soal (${bankStats.total} Soal Tersimpan)</h2>
+                <p class="text-xs text-slate-500 mt-1">
+                  Pilih file PDF soal SKD CPNS dari perangkat Anda. Aplikasi otomatis membaca teks seluruh halaman, memisahkan soal & opsi A–E, mendeteksi subtes (TWK/TIU/TKP), serta menyimpannya ke Bank Soal permanen untuk diujikan atau divariasikan AI.
+                </p>
+              </div>
+              <label class="cursor-pointer px-5 py-3 rounded-2xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-extrabold shadow-lg transition">
+                Pilih File PDF (.pdf)
+                <input type="file" accept="application/pdf" onchange="handlePdfBankUpload(event)" class="hidden" />
+              </label>
+            </div>
+            ${AppState.pdfParsingProgress ? `
+              <div id="pdf-upload-status" class="mt-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs font-bold text-amber-900 animate-pulse">
+                ${escapeHtml(AppState.pdfParsingProgress)}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Studio AI 3 Mode Variasi -->
           ${renderAiStudioSection(bankStats)}
 
-          <!-- Impor Soal Massal -->
+          <!-- Impor Teks Massal -->
           <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200">
-            <h3 class="text-base font-extrabold text-slate-900">Tambah / Impor Soal ke Bank Data (${bankStats.total} Soal Tersedia)</h3>
+            <h3 class="text-base font-extrabold text-slate-900">Tambah / Impor Soal via Teks ke Bank Soal</h3>
             <p class="text-xs text-slate-500 mt-1 mb-4">Format per blok soal: Baris 1 pertanyaan, Baris 2–6 opsi A–E, diikuti baris <code>Kunci: A</code> dan <code>Pembahasan: ...</code> (pisahkan antar soal dengan 1 baris kosong).</p>
             <div class="flex gap-3 mb-3">
               <select id="bulk-subtest" class="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-bold">
@@ -2842,7 +3629,7 @@ function doPost(e) {
                 <option value="TKP">Subtes: TKP</option>
               </select>
               <button onclick="handleImportTextQuestions()" class="px-5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs font-bold">
-                Impor ke Bank Data
+                Impor ke Bank Soal
               </button>
             </div>
             <textarea id="bulk-question-text" rows="5" placeholder="1. Contoh pertanyaan...&#10;A. Opsi A&#10;B. Opsi B&#10;C. Opsi C&#10;D. Opsi D&#10;E. Opsi E&#10;Kunci: A&#10;Pembahasan: Penjelasan singkat..." class="w-full p-4 rounded-2xl border border-slate-300 text-xs font-mono"></textarea>
@@ -2927,7 +3714,6 @@ function doPost(e) {
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-6 space-y-6">
-            <!-- Koneksi GAS & Gemini -->
             <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200 space-y-4">
               <h2 class="text-lg font-extrabold text-slate-900">1. Koneksi Backend Google Apps Script & Gemini AI</h2>
               <div>
@@ -2947,23 +3733,22 @@ function doPost(e) {
 
               <div class="pt-3 border-t border-slate-100">
                 <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-xs font-extrabold text-navy-800">Aktif Otomatis di Semua Perangkat Peserta:</span>
+                  <span class="text-xs font-extrabold text-navy-800">Tanam Permanen di File GitHub (index.html):</span>
                   <button onclick="copyTextToClipboard('global-config-snippet', 'Blok DEFAULT_CLOUD_CONFIG')" class="px-3 py-1 rounded-xl bg-amber-400 text-navy-900 text-[11px] font-extrabold">
                     Salin Blok Config
                   </button>
                 </div>
-                <p class="text-[11px] text-slate-500 mb-2">Gantikan baris <code>const DEFAULT_CLOUD_CONFIG = ...</code> di awal file <code>index.html</code> dengan kode di bawah ini sebelum mengunggah ke GitHub agar semua peserta otomatis terhubung:</p>
+                <p class="text-[11px] text-slate-500 mb-2">Ganti baris <code>const DEFAULT_CLOUD_CONFIG = ...</code> pada file <code>index.html</code> di GitHub Anda dengan kode ini agar seluruh peserta otomatis terhubung ke server & AI tanpa perlu link khusus:</p>
                 <textarea id="global-config-snippet" readonly rows="4" class="w-full p-3 rounded-2xl bg-slate-900 text-emerald-300 font-mono text-[11px]">${escapeHtml(snippetConfig)}</textarea>
               </div>
             </div>
           </div>
 
-          <!-- Kode Backend GAS Code.gs -->
           <div class="lg:col-span-6 bg-white rounded-3xl p-6 shadow-md border border-slate-200 flex flex-col">
             <div class="flex items-center justify-between gap-2 mb-3">
               <div>
                 <h2 class="text-lg font-extrabold text-slate-900">2. Kode Backend Google Apps Script (Code.gs)</h2>
-                <p class="text-xs text-slate-500">Salin & tempel ke script.google.com lalu Deploy sebagai Web App (Anyone).</p>
+                <p class="text-xs text-slate-500">Tempel ke script.google.com lalu Deploy sebagai Web App (Who has access: Anyone).</p>
               </div>
               <button onclick="copyTextToClipboard('gas-backend-textarea', 'Kode Backend GAS')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
                 Salin Kode GAS
@@ -2976,7 +3761,7 @@ function doPost(e) {
     }
 
     // =========================================================================
-    // 15. RENDERER UTAMA & DETAK TIMER REAL-TIME 1 DETIK
+    // 15. RENDERER UTAMA & DETAK TIMER / POLLING REAL-TIME
     // =========================================================================
     function render() {
       const root = document.getElementById('app');
@@ -3006,7 +3791,8 @@ function doPost(e) {
     let syncTickCounter = 0;
     setInterval(() => {
       syncTickCounter++;
-      if (syncTickCounter % 4 === 0 && AppState.gasConfig.webAppUrl) {
+      // Polling cepat setiap 2 detik saat user di Lobby / Dashboard agar perintah Mulai Ujian Admin langsung masuk
+      if (syncTickCounter % 2 === 0 && AppState.gasConfig.webAppUrl) {
         const shouldPoll =
           !AppState.currentUser ||
           (AppState.currentUser.role === 'user' && (AppState.userView === 'dashboard' || AppState.userView === 'lobby' || AppState.userView === 'exam')) ||
