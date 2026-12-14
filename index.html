@@ -96,8 +96,8 @@
     // =========================================================================
     // 1. KONFIGURASI TERPUSAT LINTAS-PERANGKAT & AUTO-LINK PARAMETER
     // =========================================================================
-    const STORAGE_KEY = 'ayocoba_cat_skd_v4';
-    const CHANNEL_NAME = 'ayocoba_cat_channel_v4';
+    const STORAGE_KEY = 'ayocoba_cat_skd_v5';
+    const CHANNEL_NAME = 'ayocoba_cat_channel_v5';
 
     // Tempelkan URL Web App GAS & API Key Gemini di sini agar otomatis aktif di SEMUA perangkat:
     const DEFAULT_CLOUD_CONFIG = {
@@ -153,7 +153,7 @@
     // 2. BANK SOAL DEFAULT DARI PDF TRYOUT_14_PAKET_SKD_CPNS_3.PDF (TWK, TIU, TKP)
     // =========================================================================
     const INITIAL_QUESTIONS = [
-      // --- TWK (Sumber: Tryout_14_Paket_SKD_CPNS_3.pdf) ---
+      // --- TWK ---
       {
         id: 'PDF-TWK-01',
         subtest: 'TWK',
@@ -575,7 +575,7 @@
         explanation: '9 nilai integritas KPK dibagi menjadi 3 aspek: Aspek Inti (jujur, disiplin, tanggung jawab), Aspek Sikap (adil, berani, peduli), dan Aspek Etos Kerja (kerja keras, mandiri, sederhana).'
       },
 
-      // --- TIU (Sumber: Tryout_14_Paket_SKD_CPNS_3.pdf) ---
+      // --- TIU ---
       {
         id: 'PDF-TIU-31',
         subtest: 'TIU',
@@ -834,7 +834,7 @@
         explanation: '([[1/2]]) × ([[2/3]]) × ([[3/4]]) × ... × ([[n-1/n]]). Seluruh pembilang dan penyebut yang berurutan saling mencoret menyisakan [[1/n]].'
       },
 
-      // --- TKP (Sumber: Tryout_14_Paket_SKD_CPNS_3.pdf) ---
+      // --- TKP ---
       {
         id: 'PDF-TKP-66',
         subtest: 'TKP',
@@ -1166,6 +1166,15 @@
             });
           }
 
+          if (Array.isArray(data.results) && data.results.length > 0) {
+            data.results.forEach(cr => {
+              if (!AppState.results.some(r => r.id === cr.id || (r.userEmail === cr.userEmail && r.completedAt === cr.completedAt))) {
+                AppState.results.push(cr);
+                changed = true;
+              }
+            });
+          }
+
           if (Array.isArray(data.sessions)) {
             const prevJson = JSON.stringify(AppState.sessions);
             const nextJson = JSON.stringify(data.sessions);
@@ -1360,7 +1369,7 @@
       return 'Panduan Belajar SKD CPNS: Pastikan memenuhi ketiga Passing Grade BKN (TWK ≥ 65, TIU ≥ 80, TKP ≥ 166). Alokasikan waktu maksimal 50–55 detik per soal: kerjakan TKP dan TWK terlebih dahulu untuk mengamankan poin pasti, lalu selesaikan TIU secara sistematis.';
     }
 
-    // Mesin Generator 3 Mode Variasi Soal (Bank Soal / Analisa Variasi Bank Soal oleh AI / Soal Dibuat AI Langsung)
+    // Mesin Generator 3 Mode Variasi Soal
     async function generateThreeModeQuestions(subtestFilter, count, focusTopic, variationMode) {
       const bank = AppState.questions || [];
       let pool = bank.filter(q => subtestFilter === 'ALL' || q.subtest === subtestFilter);
@@ -1372,7 +1381,6 @@
         if (topicMatch.length > 0) pool = topicMatch;
       }
 
-      // MODE 1: Dari Bank Soal Asli (BANK_ONLY)
       if (variationMode === 'BANK_ONLY') {
         const shuffled = [...pool].sort(() => Math.random() - 0.5);
         const picked = shuffled.slice(0, Math.min(count, shuffled.length)).map((item, idx) => ({
@@ -1387,7 +1395,6 @@
         return picked;
       }
 
-      // MODE 2 & MODE 3: Coba panggil Gemini AI terlebih dahulu (untuk batch sampai 20 soal atau batch pertama)
       const apiKey = (AppState.aiConfig.customApiKey || DEFAULT_CLOUD_CONFIG.geminiApiKey || '').trim();
       let aiCreated = [];
       if (apiKey) {
@@ -1440,7 +1447,6 @@ Catatan: Untuk TWK dan TIU isi correctIndex (0-4) sesuai jawaban benar; untuk TK
         return aiCreated.slice(0, count);
       }
 
-      // Lengkapi sisa kuota soal (hingga 110 soal) dengan mesin analitik HOTS berbasis Bank Data agar selalu tepat sejumlah `count`
       const tagLabel = variationMode === 'AI_VARIATION' ? 'Analisa Variasi Bank Soal' : 'Soal HOTS AI Terstruktur';
       const remaining = count - aiCreated.length;
       const generatedRest = generateParametricHotsFromBank(subtestFilter, remaining, focusTopic, tagLabel);
@@ -1611,7 +1617,7 @@ Catatan: Untuk TWK dan TIU isi correctIndex (0-4) sesuai jawaban benar; untuk TK
         const arrayBuffer = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
         const totalPages = pdf.numPages;
-        const maxPagesToRead = Math.min(totalPages, 80); // Baca hingga 80 halaman pertama per unggahan agar cepat & stabil
+        const maxPagesToRead = Math.min(totalPages, 80);
         let fullText = '';
 
         for (let p = 1; p <= maxPagesToRead; p++) {
@@ -1639,7 +1645,6 @@ Catatan: Untuk TWK dan TIU isi correctIndex (0-4) sesuai jawaban benar; untuk TK
           return;
         }
 
-        // Hindari duplikasi soal yang teksnya sudah ada di Bank Soal
         let newlyAdded = 0;
         extracted.forEach(item => {
           const exists = AppState.questions.some(q => q.text.slice(0, 65).toLowerCase() === item.text.slice(0, 65).toLowerCase());
@@ -1662,14 +1667,12 @@ Catatan: Untuk TWK dan TIU isi correctIndex (0-4) sesuai jawaban benar; untuk TK
     };
 
     function parseQuestionsFromRawPdfText(rawText, fileName) {
-      // Rapikan spasi berlebih namun pertahankan pemisah nomor soal dan opsi A-E
       const cleaned = rawText
         .replace(/\r/g, ' ')
         .replace(/\s+/g, ' ')
         .replace(/Seleksi Kompetensi Dasar/gi, ' ')
         .replace(/Paket Soal\s+Prediksi SKD\s+\d+/gi, ' ');
 
-      // Ekstrak kunci jawaban jika ada pola seperti "1. B" atau "Jawaban: B" di bagian pembahasan
       const answerKeyMap = {};
       const keyMatches = cleaned.matchAll(/(?:^|\s)(\d{1,3})\.\s*(?:Jawaban\s*:\s*)?([A-E])(?=\s|$|\.|,)/g);
       for (const m of keyMatches) {
@@ -1679,7 +1682,6 @@ Catatan: Untuk TWK dan TIU isi correctIndex (0-4) sesuai jawaban benar; untuk TK
         }
       }
 
-      // Tangkap blok soal: Nomor (1-110) + Teks Soal + A. ... B. ... C. ... D. ... E. ...
       const questionRegex = /(?:^|\s)(\d{1,3})\.\s+([^]*?)(?=\sA\.\s)\sA\.\s+([^]*?)(?=\sB\.\s)\sB\.\s+([^]*?)(?=\sC\.\s)\sC\.\s+([^]*?)(?=\sD\.\s)\sD\.\s+([^]*?)(?=\sE\.\s)\sE\.\s+([^]*?)(?=(?:\s\d{1,3}\.\s)|(?:\sTes\s+(?:Wawasan|Inteligensi|Karakteristik))|$)/g;
 
       const parsedList = [];
@@ -1695,7 +1697,6 @@ Catatan: Untuk TWK dan TIU isi correctIndex (0-4) sesuai jawaban benar; untuk TK
 
         if (qText.length < 12 || optA.length < 1 || optE.length < 1) continue;
 
-        // Tentukan subtes otomatis berdasarkan nomor paket SKD (1-30 TWK, 31-65 TIU, 66-110 TKP) atau kata kunci
         let subtest = 'TWK';
         if (qNum >= 66 || /saya akan|sikap anda|langkah yang anda|customer|pelanggan|rekan kerja|atasan/i.test(qText)) {
           subtest = 'TKP';
@@ -1849,7 +1850,7 @@ Catatan: Untuk TWK dan TIU isi correctIndex (0-4) sesuai jawaban benar; untuk TK
 
       let y = 62;
       doc.setFontSize(10);
-      report.reviewItems.forEach(item => {
+      (report.reviewItems || []).forEach(item => {
         if (y > 265) {
           doc.addPage();
           y = 18;
@@ -1935,7 +1936,6 @@ Catatan: Untuk TWK dan TIU isi correctIndex (0-4) sesuai jawaban benar; untuk TK
         return;
       }
 
-      // Tarik data akun terbaru dari server jika belum ditemukan secara lokal
       let found = (AppState.users || []).find(
         u => u.role !== 'admin' && String(u.email || '').trim().toLowerCase() === email && String(u.password || '') === password
       );
@@ -2080,7 +2080,6 @@ Catatan: Untuk TWK dan TIU isi correctIndex (0-4) sesuai jawaban benar; untuk TK
         return;
       }
 
-      // Tarik dulu data sesi terbaru dari server Google Apps Script sebelum memvalidasi token
       if (AppState.gasConfig.webAppUrl) {
         showToast('Memverifikasi kode token dengan server...', 'info');
         await syncFromCloudGas(false);
@@ -2325,7 +2324,6 @@ Catatan: Untuk TWK dan TIU isi correctIndex (0-4) sesuai jawaban benar; untuk TK
         false
       );
 
-      // Hapus indikator pending
       AppState.mentorHistory = AppState.mentorHistory.filter(m => !m.isPending);
       AppState.mentorHistory.push({
         role: 'ai',
@@ -2413,6 +2411,32 @@ Catatan: Untuk TWK dan TIU isi correctIndex (0-4) sesuai jawaban benar; untuk TK
       render();
     };
 
+    window.testGasConnectionDiagnostic = async function() {
+      const url = (document.getElementById('gas-url-input')?.value.trim() || AppState.gasConfig.webAppUrl || '').trim();
+      if (!url) {
+        showToast('Masukkan URL Web App Google Apps Script (/exec) terlebih dahulu.', 'warning');
+        return;
+      }
+      showToast('Menguji koneksi & versi kode Google Apps Script...', 'info');
+      try {
+        const res = await fetch(`${url}?action=PULL_STATE&_t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.status === 'ok') {
+          AppState.gasConfig.webAppUrl = url;
+          AppState.gasConfig.lastSyncStatus = 'Terhubung (Versi Lengkap)';
+          safeStorageSet('ayocoba_gas_url', url);
+          savePersistentState();
+          await syncFromCloudGas(false);
+          showToast(`Koneksi Berhasil! Server GAS versi terbaru aktif (${(data.users || []).length} akun, ${(data.sessions || []).length} sesi).`, 'success');
+          render();
+        } else {
+          showToast('URL GAS merespons, tetapi kode Code.gs di Google Apps Script masih versi lama! Ganti dengan Code.gs terbaru lalu Deploy -> New version.', 'error');
+        }
+      } catch (e) {
+        showToast('Gagal terhubung ke URL GAS. Pastikan akses deployment diatur ke "Anyone" (Siapa saja).', 'error');
+      }
+    };
+
     window.saveGeminiKey = async function() {
       const val = document.getElementById('gemini-key-input')?.value.trim() || '';
       AppState.aiConfig.customApiKey = val;
@@ -2436,11 +2460,11 @@ Catatan: Untuk TWK dan TIU isi correctIndex (0-4) sesuai jawaban benar; untuk TK
     };
 
     // =========================================================================
-    // 11. KODE BACKEND GOOGLE APPS SCRIPT SIAP SALIN
+    // 11. KODE BACKEND GOOGLE APPS SCRIPT SIAP SALIN (SINKRON DENGAN Code.gs)
     // =========================================================================
     function getGasBackendCode() {
       return `/**
- * BACKEND GOOGLE APPS SCRIPT — AYOCOBA CAT SKD CPNS
+ * BACKEND GOOGLE APPS SCRIPT — AYOCOBA CAT SKD CPNS (VERSI LENGKAP & STABIL)
  * Sinkronisasi Real-Time Akun, Jadwal Sesi, Bank Soal PDF, Telemetri Live & Rapor PDF Gmail
  */
 function getOrCreateSpreadsheet() {
@@ -2475,9 +2499,15 @@ function getOrCreateSheet(ss, name, headers) {
   return sh;
 }
 
+function testSetupAndAuthorize() {
+  var ss = getOrCreateSpreadsheet();
+  Logger.log('Database Spreadsheet Siap: ' + ss.getUrl());
+  Logger.log('Akun Pengirim Rapor Aktif: ' + Session.getActiveUser().getEmail());
+}
+
 function doGet(e) {
   var ss = getOrCreateSpreadsheet();
-  var action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'PING';
+  var action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : 'PING';
 
   if (action === 'PULL_STATE') {
     var userRows = getOrCreateSheet(ss, 'Akun_Peserta', ['ID', 'Nama', 'Email', 'Password', 'Avatar', 'Waktu_Daftar']).getDataRange().getValues();
@@ -2520,20 +2550,46 @@ function doGet(e) {
         try { telemetry[String(telRows[m][0])] = JSON.parse(telRows[m][1]); } catch (err) {}
       }
     }
+    var resRows = getOrCreateSheet(ss, 'Hasil_Tryout', [
+      'Waktu_Selesai', 'Nama_Peserta', 'Email_Peserta', 'Paket_Ujian', 'Mode',
+      'Skor_TWK', 'Skor_TIU', 'Skor_TKP', 'Total_Skor', 'Status_PG', 'Status_Email'
+    ]).getDataRange().getValues();
+    var results = [];
+    for (var r = resRows.length - 1; r >= 1; r--) {
+      if (resRows[r][1]) {
+        results.push({
+          id: 'cloud-res-' + r,
+          completedAt: String(resRows[r][0]),
+          userName: String(resRows[r][1]),
+          userEmail: String(resRows[r][2]),
+          sessionTitle: String(resRows[r][3]),
+          mode: String(resRows[r][4]),
+          scores: {
+            twk: Number(resRows[r][5] || 0),
+            tiu: Number(resRows[r][6] || 0),
+            tkp: Number(resRows[r][7] || 0),
+            total: Number(resRows[r][8] || 0)
+          },
+          passing: { overallPassed: String(resRows[r][9]).indexOf('LULUS') > -1 }
+        });
+      }
+    }
     return ContentService.createTextOutput(JSON.stringify({
       status: 'ok',
       users: users,
       sessions: sessions,
       questions: questions,
       config: config,
-      telemetry: telemetry
+      telemetry: telemetry,
+      results: results
     })).setMimeType(ContentService.MimeType.JSON);
   }
 
   return ContentService.createTextOutput(JSON.stringify({
     status: 'online',
     app: 'AyoCoba CAT SKD CPNS',
-    spreadsheetUrl: ss.getUrl()
+    spreadsheetUrl: ss.getUrl(),
+    timestamp: new Date().toISOString()
   })).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -2560,9 +2616,7 @@ function doPost(e) {
       var sheetS = getOrCreateSheet(ss, 'Jadwal_Sesi', ['ID', 'JSON_Data']);
       sheetS.clearContents();
       sheetS.appendRow(['ID', 'JSON_Data']);
-      raw.payload.forEach(function(s) {
-        sheetS.appendRow([s.id, JSON.stringify(s)]);
-      });
+      raw.payload.forEach(function(s) { sheetS.appendRow([s.id, JSON.stringify(s)]); });
       return ContentService.createTextOutput(JSON.stringify({ status: 'sessions_synced' })).setMimeType(ContentService.MimeType.JSON);
     }
 
@@ -2570,9 +2624,7 @@ function doPost(e) {
       var sheetQ = getOrCreateSheet(ss, 'Bank_Soal_Custom', ['ID', 'JSON_Data']);
       sheetQ.clearContents();
       sheetQ.appendRow(['ID', 'JSON_Data']);
-      raw.payload.forEach(function(item) {
-        sheetQ.appendRow([item.id, JSON.stringify(item)]);
-      });
+      raw.payload.forEach(function(item) { sheetQ.appendRow([item.id, JSON.stringify(item)]); });
       return ContentService.createTextOutput(JSON.stringify({ status: 'questions_synced' })).setMimeType(ContentService.MimeType.JSON);
     }
 
@@ -2596,34 +2648,38 @@ function doPost(e) {
       var sheetC = getOrCreateSheet(ss, 'Config_Global', ['Key', 'Value']);
       sheetC.clearContents();
       sheetC.appendRow(['Key', 'Value']);
-      Object.keys(raw.payload).forEach(function(key) {
-        sheetC.appendRow([key, raw.payload[key]]);
-      });
+      Object.keys(raw.payload).forEach(function(key) { sheetC.appendRow([key, raw.payload[key]]); });
       return ContentService.createTextOutput(JSON.stringify({ status: 'config_saved' })).setMimeType(ContentService.MimeType.JSON);
     }
 
     if (raw.action === 'SEND_RAPOR_EMAIL' && raw.payload) {
       var data = raw.payload;
       var statusText = data.overallPassed ? 'LULUS PASSING GRADE' : 'BELUM MEMENUHI AMBANG BATAS';
-      var doc = DocumentApp.create('Rapor_SKD_AyoCoba_' + data.userName);
-      var body = doc.getBody();
-      body.appendParagraph('AyoCoba — Simulasi CAT SKD CPNS').setHeading(DocumentApp.ParagraphHeading.HEADING1);
-      body.appendParagraph('Peserta: ' + data.userName + ' (' + data.userEmail + ')');
-      body.appendParagraph('Paket: ' + data.sessionTitle + ' | Status: ' + statusText);
-      body.appendParagraph('TWK: ' + data.scores.twk + ' | TIU: ' + data.scores.tiu + ' | TKP: ' + data.scores.tkp + ' | TOTAL: ' + data.scores.total).setBold(true);
-      (data.pembahasanList || []).slice(0, 60).forEach(function(item) { body.appendParagraph(item); });
-      doc.saveAndClose();
+      var emailStatus = 'Tidak Dikirim';
+      try {
+        if (data.userEmail && String(data.userEmail).indexOf('@') > -1) {
+          var doc = DocumentApp.create('Rapor_SKD_AyoCoba_' + data.userName);
+          var body = doc.getBody();
+          body.appendParagraph('AyoCoba — Simulasi CAT SKD CPNS').setHeading(DocumentApp.ParagraphHeading.HEADING1);
+          body.appendParagraph('Peserta: ' + data.userName + ' (' + data.userEmail + ')');
+          body.appendParagraph('Paket: ' + data.sessionTitle + ' | Status: ' + statusText);
+          body.appendParagraph('TWK: ' + data.scores.twk + ' | TIU: ' + data.scores.tiu + ' | TKP: ' + data.scores.tkp + ' | TOTAL: ' + data.scores.total).setBold(true);
+          (data.pembahasanList || []).slice(0, 60).forEach(function(item) { body.appendParagraph(item); });
+          doc.saveAndClose();
 
-      var pdfBlob = doc.getAs(MimeType.PDF).setName('Rapor_AyoCoba_' + data.userName.replace(/\\s+/g, '_') + '.pdf');
-      if (data.userEmail && data.userEmail.indexOf('@') > -1) {
-        MailApp.sendEmail({
-          to: data.userEmail,
-          subject: '[Rapor SKD] Hasil & Pembahasan AyoCoba — ' + data.userName,
-          htmlBody: '<p>Halo <b>' + data.userName + '</b>, terlampir Rapor PDF hasil simulasi <b>' + data.sessionTitle + '</b>. Total Skor: <b>' + data.scores.total + ' (' + statusText + ')</b>.</p>',
-          attachments: [pdfBlob]
-        });
+          var pdfBlob = doc.getAs(MimeType.PDF).setName('Rapor_AyoCoba_' + String(data.userName).replace(/\\s+/g, '_') + '.pdf');
+          MailApp.sendEmail({
+            to: data.userEmail,
+            subject: '[Rapor SKD] Hasil & Pembahasan AyoCoba — ' + data.userName,
+            htmlBody: '<p>Halo <b>' + data.userName + '</b>, terlampir Rapor PDF hasil simulasi <b>' + data.sessionTitle + '</b>. Total Skor: <b>' + data.scores.total + ' (' + statusText + ')</b>.</p>',
+            attachments: [pdfBlob]
+          });
+          DriveApp.getFileById(doc.getId()).setTrashed(true);
+          emailStatus = 'Terkirim';
+        }
+      } catch (mailErr) {
+        emailStatus = 'Gagal Email: ' + mailErr.toString();
       }
-      DriveApp.getFileById(doc.getId()).setTrashed(true);
 
       getOrCreateSheet(ss, 'Hasil_Tryout', [
         'Waktu_Selesai', 'Nama_Peserta', 'Email_Peserta', 'Paket_Ujian', 'Mode',
@@ -2631,9 +2687,9 @@ function doPost(e) {
       ]).appendRow([
         new Date().toLocaleString('id-ID'),
         data.userName, data.userEmail, data.sessionTitle, data.mode || '-',
-        data.scores.twk, data.scores.tiu, data.scores.tkp, data.scores.total, statusText, 'Terkirim'
+        data.scores.twk, data.scores.tiu, data.scores.tkp, data.scores.total, statusText, emailStatus
       ]);
-      return ContentService.createTextOutput(JSON.stringify({ status: 'rapor_sent' })).setMimeType(ContentService.MimeType.JSON);
+      return ContentService.createTextOutput(JSON.stringify({ status: 'rapor_processed', emailStatus: emailStatus })).setMimeType(ContentService.MimeType.JSON);
     }
 
     return ContentService.createTextOutput(JSON.stringify({ status: 'ok' })).setMimeType(ContentService.MimeType.JSON);
@@ -2965,7 +3021,7 @@ function doPost(e) {
     // =========================================================================
     function renderUserDashboard() {
       const user = AppState.currentUser;
-      const myResults = AppState.results.filter(r => r.userId === user.id);
+      const myResults = AppState.results.filter(r => r.userId === user.id || r.userEmail === user.email);
       const tokenPrefill = pendingInviteToken || '';
 
       return `
@@ -3108,9 +3164,11 @@ function doPost(e) {
                             </span>
                           </td>
                           <td class="px-4 py-3 text-right">
-                            <button onclick="AppState.lastReport = AppState.results.filter(x => x.userId === AppState.currentUser.id)[${idx}]; AppState.userView = 'report'; render();" class="px-3 py-1.5 rounded-xl bg-navy-800 text-white text-xs font-bold">
-                              Buka Rapor
-                            </button>
+                            ${r.reviewItems ? `
+                              <button onclick="AppState.lastReport = AppState.results.filter(x => x.userId === AppState.currentUser.id || x.userEmail === AppState.currentUser.email)[${idx}]; AppState.userView = 'report'; render();" class="px-3 py-1.5 rounded-xl bg-navy-800 text-white text-xs font-bold">
+                                Buka Rapor
+                              </button>
+                            ` : `<span class="text-[11px] text-slate-400">Tersimpan di Cloud</span>`}
                           </td>
                         </tr>
                       `).join('')}
@@ -3164,7 +3222,6 @@ function doPost(e) {
 
       return `
         <div class="min-h-screen flex flex-col bg-slate-100">
-          <!-- Exam Top Bar -->
           <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-md">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
               <div class="flex items-center gap-3">
@@ -3187,7 +3244,6 @@ function doPost(e) {
             </div>
           </header>
 
-          <!-- Exam Workspace -->
           <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 ${AppState.hideNavPanel ? 'lg:grid-cols-1' : 'lg:grid-cols-12'} gap-6 items-start">
             <div class="${AppState.hideNavPanel ? 'lg:col-span-1' : 'lg:col-span-8'} bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200">
               <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
@@ -3271,7 +3327,7 @@ function doPost(e) {
 
     function renderUserReport() {
       const r = AppState.lastReport;
-      if (!r) {
+      if (!r || !r.reviewItems) {
         AppState.userView = 'dashboard';
         return renderUserDashboard();
       }
@@ -3593,7 +3649,6 @@ function doPost(e) {
       const bankStats = analyzeQuestionBank();
       return `
         <div class="space-y-6">
-          <!-- Upload & Analisa File PDF Otomatis ke Bank Soal -->
           <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200">
             <div class="flex flex-wrap items-center justify-between gap-4">
               <div>
@@ -3615,10 +3670,8 @@ function doPost(e) {
             ` : ''}
           </div>
 
-          <!-- Studio AI 3 Mode Variasi -->
           ${renderAiStudioSection(bankStats)}
 
-          <!-- Impor Teks Massal -->
           <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-200">
             <h3 class="text-base font-extrabold text-slate-900">Tambah / Impor Soal via Teks ke Bank Soal</h3>
             <p class="text-xs text-slate-500 mt-1 mb-4">Format per blok soal: Baris 1 pertanyaan, Baris 2–6 opsi A–E, diikuti baris <code>Kunci: A</code> dan <code>Pembahasan: ...</code> (pisahkan antar soal dengan 1 baris kosong).</p>
@@ -3718,9 +3771,10 @@ function doPost(e) {
               <h2 class="text-lg font-extrabold text-slate-900">1. Koneksi Backend Google Apps Script & Gemini AI</h2>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Web App URL Google Apps Script (/exec)</label>
-                <div class="flex gap-2">
-                  <input id="gas-url-input" type="url" value="${escapeHtml(currentGas)}" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2.5 rounded-2xl border border-slate-300 text-xs" />
+                <div class="flex flex-wrap gap-2">
+                  <input id="gas-url-input" type="url" value="${escapeHtml(currentGas)}" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-2xl border border-slate-300 text-xs" />
                   <button onclick="saveGasWebAppUrl()" class="px-4 py-2.5 rounded-2xl bg-navy-800 text-white text-xs font-bold">Simpan</button>
+                  <button onclick="testGasConnectionDiagnostic()" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Uji Koneksi</button>
                 </div>
               </div>
               <div>
@@ -3791,7 +3845,6 @@ function doPost(e) {
     let syncTickCounter = 0;
     setInterval(() => {
       syncTickCounter++;
-      // Polling cepat setiap 2 detik saat user di Lobby / Dashboard agar perintah Mulai Ujian Admin langsung masuk
       if (syncTickCounter % 2 === 0 && AppState.gasConfig.webAppUrl) {
         const shouldPoll =
           !AppState.currentUser ||
