@@ -74,40 +74,38 @@
       background-color: var(--bg-app);
       color: var(--text-main);
       overflow-x: hidden;
-      transition: background-color 0.42s cubic-bezier(0.22, 1, 0.36, 1), color 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: background-color 0.28s ease, color 0.28s ease;
     }
 
     .app-surface {
       background-color: var(--bg-app);
       color: var(--text-main);
-      transition: background-color 0.42s cubic-bezier(0.22, 1, 0.36, 1), color 0.42s ease;
     }
 
     .card-surface {
       background-color: var(--bg-card);
       border-color: var(--border-subtle);
       color: var(--text-main);
-      transition: background-color 0.36s ease, border-color 0.36s ease, color 0.36s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+      transition: background-color 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .subtle-surface {
       background-color: var(--bg-subtle);
       border-color: var(--border-subtle);
       color: var(--text-body);
-      transition: background-color 0.36s ease, border-color 0.36s ease, color 0.36s ease;
+      transition: background-color 0.24s ease, border-color 0.24s ease;
     }
 
     .input-surface {
       background-color: var(--bg-input);
       border-color: var(--border-strong);
       color: var(--text-main);
-      transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
     .input-surface::placeholder {
       color: var(--text-muted);
     }
 
-    /* Kontras penuh untuk dropdown option di Light maupun Dark Mode */
     select.input-surface option {
       background-color: var(--bg-card);
       color: var(--text-main);
@@ -116,31 +114,29 @@
     .pill-surface {
       background-color: var(--bg-pill);
       color: var(--text-body);
-      transition: background-color 0.3s ease, color 0.3s ease;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .text-main { color: var(--text-main); }
     .text-body { color: var(--text-body); }
     .text-muted { color: var(--text-muted); }
 
-    /* Animasi & Transisi Flowy */
-    @keyframes viewFlowIn {
+    /* Transisi Antarmuka Mulus Tanpa Blur/Flicker */
+    @keyframes routeFadeSlide {
       0% {
         opacity: 0;
-        transform: translateY(18px) scale(0.986);
-        filter: blur(5px);
+        transform: translateY(8px);
       }
       100% {
         opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0);
+        transform: translateY(0);
       }
     }
 
-    @keyframes cardRise {
+    @keyframes modalPopIn {
       0% {
         opacity: 0;
-        transform: translateY(22px) scale(0.988);
+        transform: translateY(12px) scale(0.97);
       }
       100% {
         opacity: 1;
@@ -151,7 +147,7 @@
     @keyframes drawerSlideUp {
       0% {
         opacity: 0;
-        transform: translateY(26px) scale(0.95);
+        transform: translateY(14px) scale(0.97);
       }
       100% {
         opacity: 1;
@@ -161,45 +157,47 @@
 
     @keyframes mascotBob {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
-      30% { transform: translateY(-9px) rotate(2.5deg); }
-      70% { transform: translateY(-3px) rotate(-2deg); }
+      35% { transform: translateY(-6px) rotate(2deg); }
+      70% { transform: translateY(-2px) rotate(-1.5deg); }
     }
 
     @keyframes floatSlow1 {
-      0%, 100% { transform: translate(0px, 0px) rotate(-1.5deg); }
-      50% { transform: translate(6px, -10px) rotate(1.5deg); }
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
     }
     @keyframes floatSlow2 {
-      0%, 100% { transform: translate(0px, 0px) rotate(1.5deg); }
-      50% { transform: translate(-8px, -11px) rotate(-1.5deg); }
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
     }
     @keyframes floatSlow3 {
-      0%, 100% { transform: translate(0px, 0px) rotate(-1deg); }
-      50% { transform: translate(7px, -12px) rotate(1.5deg); }
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
     }
 
-    .flow-enter {
-      animation: viewFlowIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+    .route-enter {
+      animation: routeFadeSlide 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+      will-change: opacity, transform;
+    }
+    .modal-enter {
+      animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+      will-change: opacity, transform;
     }
     .drawer-enter {
-      animation: drawerSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: drawerSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+      will-change: opacity, transform;
     }
-    .stagger-1 { animation: cardRise 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both; }
-    .stagger-2 { animation: cardRise 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.10s both; }
-    .stagger-3 { animation: cardRise 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both; }
-    .stagger-4 { animation: cardRise 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
 
     .mascot-float { animation: mascotBob 4.2s ease-in-out infinite; }
-    .drift-1 { animation: floatSlow1 6.2s ease-in-out infinite; }
-    .drift-2 { animation: floatSlow2 6.8s ease-in-out infinite; }
-    .drift-3 { animation: floatSlow3 5.9s ease-in-out infinite; }
+    .drift-1 { animation: floatSlow1 5.5s ease-in-out infinite; }
+    .drift-2 { animation: floatSlow2 6.2s ease-in-out infinite; }
+    .drift-3 { animation: floatSlow3 5.8s ease-in-out infinite; }
 
     .hover-lift {
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
     }
     .hover-lift:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.22);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.18);
     }
 
     /* Custom Scrollbar */
@@ -223,23 +221,25 @@
     // =========================================================================
     // 1. KONFIGURASI TERPUSAT LINTAS-PERANGKAT & POOL 5 API KEY ANTI-LIMIT
     // =========================================================================
-    const STORAGE_KEY = 'ayocoba_cat_skd_v8';
-    const CHANNEL_NAME = 'ayocoba_cat_channel_v8';
+    const STORAGE_KEY = 'ayocoba_cat_skd_v9';
+    const CHANNEL_NAME = 'ayocoba_cat_channel_v9';
 
-    // Tempelkan URL Web App GAS & hingga 5 API Key Gemini di sini agar aktif otomatis di SEMUA perangkat:
+    // Cukup isi gasWebAppUrl di GitHub; ke-4/5 API Key disimpan aman di Google Sheets lewat Menu Admin:
     const DEFAULT_CLOUD_CONFIG = {
       gasWebAppUrl: 'https://script.google.com/macros/s/AKfycbzACRAZy9Ib9lfFT1C07CnTzzvNolGdpfnoWXpD5q1HdoZSO-I-fhryZIgiuP2dhhM-Rw/exec',      // Contoh: 'https://script.google.com/macros/s/AKfycb.../exec'
-      geminiApiKey: '',      // API Key Utama: 'AIzaSy...'
-      geminiApiKey2: '',     // API Key Cadangan 1 (Opsional untuk rotasi anti-limit)
-      geminiApiKey3: '',     // API Key Cadangan 2 (Opsional untuk rotasi anti-limit)
-      geminiApiKey4: '',     // API Key Cadangan 3 (Opsional untuk rotasi anti-limit)
-      geminiApiKey5: ''      // API Key Cadangan 4 (Opsional untuk rotasi anti-limit)
+      geminiApiKey: '',      // Biarkan kosong di GitHub (diisi lewat Menu Admin -> 5. Google Apps Script & AI)
+      geminiApiKey2: '',
+      geminiApiKey3: '',
+      geminiApiKey4: '',
+      geminiApiKey5: ''
     };
 
     let isCloudSyncing = false;
+    let activeSyncPromise = null;
     let pendingInviteToken = '';
     let activeKeyRotationIndex = 0;
-    const keyCooldownUntil = {}; // Cooldown per-key jika terkena HTTP 429
+    let lastRouteSignature = '';
+    const keyCooldownUntil = {};
 
     function safeStorageGet(key) {
       try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -282,7 +282,7 @@
     }
 
     // =========================================================================
-    // 2. MANAJEMEN TEMA (LIGHT, DARK, SISTEM) DENGAN KONTRAS PENUH
+    // 2. MANAJEMEN TEMA (LIGHT, DARK, SISTEM)
     // =========================================================================
     function applyThemeMode(mode) {
       const targetMode = mode || AppState?.themeMode || safeStorageGet('ayocoba_theme') || 'system';
@@ -302,20 +302,20 @@
       safeStorageSet('ayocoba_theme', mode);
       applyThemeMode(mode);
       savePersistentState();
-      render();
+      render(false);
     };
 
     if (window.matchMedia) {
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
         if ((AppState?.themeMode || 'system') === 'system') {
           applyThemeMode('system');
-          render();
+          render(false);
         }
       });
     }
 
     // =========================================================================
-    // 3. BANK SOAL BERMUTU TINGGI (TWK, TIU, TKP)
+    // 3. BANK SOAL BERMUTU TINGGI (TWK, TIU, TKP) DENGAN TINGKAT KESULITAN
     // =========================================================================
     const INITIAL_QUESTIONS = [
       // --- TWK ---
@@ -323,7 +323,7 @@
         id: 'PDF-TWK-01',
         subtest: 'TWK',
         topic: 'Nasionalisme & Pergerakan Nasional',
-        difficulty: 'Sedang',
+        difficulty: 'Mudah',
         sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
         text: 'Semangat nasionalisme modern dalam usaha pergerakan kemerdekaan Indonesia yang bersifat terorganisasi dan berorientasi pada kemajuan pendidikan diawali dengan berdirinya organisasi...',
         options: ['Serikat Dagang Islam', 'Budi Oetomo', 'Indische Partij', 'Perhimpunan Indonesia', 'Partai Nasional Indonesia'],
@@ -402,7 +402,7 @@
         id: 'PDF-TWK-15',
         subtest: 'TWK',
         topic: 'Bela Negara',
-        difficulty: 'Sedang',
+        difficulty: 'Mudah',
         sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
         text: 'Pengaturan mengenai penyelenggaraan pertahanan negara serta keikutsertaan warga negara dalam upaya bela negara secara khusus diatur dalam...',
         options: ['UU No. 32 Tahun 2004', 'UU No. 3 Tahun 2002', 'UU No. 3 Tahun 2004', 'UU No. 20 Tahun 2023', 'UU No. 2 Tahun 2002'],
@@ -477,7 +477,7 @@
         id: 'PDF-TIU-31',
         subtest: 'TIU',
         topic: 'Verbal — Analogi',
-        difficulty: 'Sedang',
+        difficulty: 'Mudah',
         sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
         text: 'BAJAU : MEMUKUL = ...',
         options: ['Provokasi : Gangguan', 'Marka : Garis', 'Kaki : Sepatu', 'Berangkat : Tiba', 'Baju : Kain'],
@@ -607,7 +607,7 @@
         id: 'PDF-TKP-66',
         subtest: 'TKP',
         topic: 'Pelayanan Publik',
-        difficulty: 'Sedang',
+        difficulty: 'Mudah',
         sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
         text: 'Saya sedang berkonsentrasi melayani pemohon di loket, tiba-tiba terdengar seseorang dari bangku antrean menelepon dengan suara sangat keras hingga mengganggu kenyamanan pemohon lain di sekitarnya. Sikap saya adalah...',
         options: [
@@ -658,7 +658,7 @@
         id: 'PDF-TKP-71',
         subtest: 'TKP',
         topic: 'Jejaring Kerja & Kolaborasi',
-        difficulty: 'Sedang',
+        difficulty: 'Mudah',
         sourcePdf: 'Tryout_14_Paket_SKD_CPNS_3.pdf',
         text: 'Menjelang jam tutup layanan, antrean di loket saya sudah habis, sementara di loket rekan sebelah masih terdapat cukup banyak pemohon yang menunggu verifikasi dokumen. Tindakan saya adalah...',
         options: [
@@ -725,7 +725,7 @@
     ];
 
     // =========================================================================
-    // 4. STATE APLIKASI (BERSIH & ANTI-LOGOUT SAAT REFRESH)
+    // 4. STATE APLIKASI (BERSIH & ANTI-STUCK SAAT REFRESH)
     // =========================================================================
     function createDefaultState() {
       const savedGasUrl = safeStorageGet('ayocoba_gas_url') || DEFAULT_CLOUD_CONFIG.gasWebAppUrl || '';
@@ -738,13 +738,12 @@
 
       return {
         currentUser: null,
-        themeMode: savedTheme, // 'light' | 'dark' | 'system'
+        themeMode: savedTheme,
         authMode: 'user_login',
         landingTab: 'portal',
         adminTab: 'schedules',
-        // Strict 3 Menu Utama Peserta: 'beranda' | 'ayobelajar' | 'profil'
         userMainMenu: 'beranda',
-        belajarSubMenu: 'latihan', // 'latihan' | 'simulasi' | 'evaluasi'
+        belajarSubMenu: 'simulasi',
         userView: 'main',
         selectedMonitorSessionId: '',
         mascotQuoteIndex: Math.floor(Math.random() * 28),
@@ -755,10 +754,11 @@
         evalKeyword: '',
         evalDateFilter: '',
         evalSubtestFilter: 'ALL',
+        evalDifficultyFilter: 'ALL',
         evalStatusFilter: 'ALL',
 
         // Filter Grafik Profil
-        profileChartGranularity: 'session', // 'session' | 'date' | 'week' | 'month'
+        profileChartGranularity: 'session',
         profileAiAnalysisText: '',
         profileAiLoading: false,
 
@@ -783,7 +783,7 @@
         mentorHistory: [
           {
             role: 'ai',
-            text: 'Halo! Saya AI Mentor SKD AyoCoba. Silakan ajukan pertanyaan seputar materi TWK (Pancasila, UUD 1945, Bela Negara, Integritas), rumus cepat TIU (Silogisme, Deret, Pecahan, Soal Cerita), atau bedah kasus TKP—saya siap merespons sesuai konteks pertanyaan Anda!'
+            text: 'Halo! Saya AI Mentor SKD AyoCoba. Silakan tanyakan materi TWK, rumus cepat TIU, atau studi kasus TKP—saya siap membantu persiapan SKD CPNS Anda!'
           }
         ],
         gasConfig: {
@@ -807,6 +807,19 @@
       try {
         const parsed = JSON.parse(raw);
         const merged = { ...base, ...parsed };
+
+        merged.aiLoading = false;
+        merged.aiProgressLabel = '';
+        merged.pdfParsingProgress = '';
+        merged.profileAiLoading = false;
+
+        if (merged.belajarSubMenu === 'latihan') {
+          merged.belajarSubMenu = 'ayocoba';
+        }
+        if (!['simulasi', 'ayocoba', 'evaluasi'].includes(merged.belajarSubMenu)) {
+          merged.belajarSubMenu = 'simulasi';
+        }
+
         const latestGas = safeStorageGet('ayocoba_gas_url') || DEFAULT_CLOUD_CONFIG.gasWebAppUrl;
         const latestKey = safeStorageGet('ayocoba_gemini_key') || DEFAULT_CLOUD_CONFIG.geminiApiKey;
         const latestKey2 = safeStorageGet('ayocoba_gemini_key2') || DEFAULT_CLOUD_CONFIG.geminiApiKey2;
@@ -841,7 +854,14 @@
     applyThemeMode(AppState.themeMode);
 
     function savePersistentState() {
-      safeStorageSet(STORAGE_KEY, JSON.stringify(AppState));
+      const snapshot = {
+        ...AppState,
+        aiLoading: false,
+        aiProgressLabel: '',
+        pdfParsingProgress: '',
+        profileAiLoading: false
+      };
+      safeStorageSet(STORAGE_KEY, JSON.stringify(snapshot));
     }
 
     // =========================================================================
@@ -857,7 +877,7 @@
         info: 'bg-navy-800 text-white border-navy-700'
       };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 flow-enter ${colors[type] || colors.info}`;
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 route-enter ${colors[type] || colors.info}`;
       el.innerHTML = `<span>${escapeHtml(message)}</span><button onclick="this.parentElement.remove()" class="opacity-80 hover:opacity-100 font-bold">✕</button>`;
       container.appendChild(el);
       setTimeout(() => { if (el.parentElement) el.remove(); }, 4500);
@@ -928,6 +948,16 @@
     // =========================================================================
     // 6. SINKRONISASI CLOUD GOOGLE APPS SCRIPT & TELEMETRI REAL-TIME
     // =========================================================================
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function pushCloudSync(action, payload) {
       const url = (AppState.gasConfig.webAppUrl || '').trim();
       if (!url) return false;
@@ -946,124 +976,131 @@
 
     async function syncFromCloudGas(notify = false) {
       const url = (AppState.gasConfig.webAppUrl || '').trim();
-      if (!url || isCloudSyncing) return false;
-      isCloudSyncing = true;
-      try {
-        const res = await fetch(`${url}?action=PULL_STATE&_t=${Date.now()}`, { cache: 'no-store' });
-        const data = await res.json();
-        if (data && data.status === 'ok') {
-          let changed = false;
-
-          if (Array.isArray(data.users)) {
-            data.users.forEach(cu => {
-              const idx = AppState.users.findIndex(u => u.email.toLowerCase() === cu.email.toLowerCase());
-              if (idx < 0) {
-                AppState.users.push(cu);
-                changed = true;
-              } else {
-                AppState.users[idx] = { ...AppState.users[idx], ...cu };
-              }
-            });
-          }
-
-          if (Array.isArray(data.questions) && data.questions.length > 0) {
-            data.questions.forEach(cq => {
-              if (!AppState.questions.some(q => q.id === cq.id)) {
-                AppState.questions.push(cq);
-                changed = true;
-              }
-            });
-          }
-
-          if (Array.isArray(data.results) && data.results.length > 0) {
-            data.results.forEach(cr => {
-              if (!AppState.results.some(r => r.id === cr.id || (r.userEmail === cr.userEmail && r.completedAt === cr.completedAt))) {
-                AppState.results.push(cr);
-                changed = true;
-              }
-            });
-          }
-
-          if (Array.isArray(data.questionHistory) && data.questionHistory.length > 0) {
-            data.questionHistory.forEach(qh => {
-              if (!AppState.questionHistory.some(x => x.uid === qh.uid)) {
-                AppState.questionHistory.push(qh);
-                changed = true;
-              }
-            });
-          }
-
-          if (Array.isArray(data.sessions)) {
-            const prevJson = JSON.stringify(AppState.sessions);
-            const nextJson = JSON.stringify(data.sessions);
-            if (prevJson !== nextJson) {
-              AppState.sessions = data.sessions;
-              if (AppState.currentUser?.role === 'admin' && !AppState.sessions.some(s => s.id === AppState.selectedMonitorSessionId)) {
-                AppState.selectedMonitorSessionId = AppState.sessions[0]?.id || '';
-              }
-              changed = true;
-            }
-
-            if (AppState.currentUser?.role === 'user' && AppState.activeSessionObj && !AppState.activeSessionObj.isMandiri) {
-              const liveSes = AppState.sessions.find(s => s.id === AppState.activeSessionObj.id);
-              if (liveSes) {
-                if (AppState.userView === 'lobby' && liveSes.status === 'ACTIVE') {
-                  isCloudSyncing = false;
-                  savePersistentState();
-                  showToast('Administrator telah memulai ujian! Memasuki lembar soal...', 'success');
-                  startUserExamSession(liveSes);
-                  return true;
-                }
-                if (AppState.userView === 'exam' && liveSes.status === 'ENDED') {
-                  isCloudSyncing = false;
-                  showToast('Sesi ujian telah diakhiri oleh Administrator.', 'warning');
-                  finishUserExam(true);
-                  return true;
-                }
-              }
-            }
-          }
-
-          if (data.telemetry && typeof data.telemetry === 'object') {
-            const prevTel = JSON.stringify(AppState.liveProgress);
-            AppState.liveProgress = { ...AppState.liveProgress, ...data.telemetry };
-            if (JSON.stringify(AppState.liveProgress) !== prevTel) changed = true;
-          }
-
-          if (data.config) {
-            const keyMap = [
-              ['geminiApiKey', 'customApiKey', 'ayocoba_gemini_key'],
-              ['geminiApiKey2', 'backupApiKey2', 'ayocoba_gemini_key2'],
-              ['geminiApiKey3', 'backupApiKey3', 'ayocoba_gemini_key3'],
-              ['geminiApiKey4', 'backupApiKey4', 'ayocoba_gemini_key4'],
-              ['geminiApiKey5', 'backupApiKey5', 'ayocoba_gemini_key5']
-            ];
-            keyMap.forEach(([cfgField, stateField, storageKeyName]) => {
-              if (data.config[cfgField] && !AppState.aiConfig[stateField]) {
-                AppState.aiConfig[stateField] = data.config[cfgField];
-                safeStorageSet(storageKeyName, data.config[cfgField]);
-                changed = true;
-              }
-            });
-          }
-
-          if (changed) {
-            savePersistentState();
-            const isTypingAdmin = AppState.currentUser?.role === 'admin' && (AppState.adminTab === 'schedules' || AppState.adminTab === 'settings');
-            const isUserInExam = AppState.currentUser?.role === 'user' && AppState.userView === 'exam';
-            if (!isTypingAdmin && !isUserInExam) {
-              render();
-            }
-          }
-          if (notify) showToast('Sinkronisasi server berhasil!', 'success');
-          return true;
-        }
-      } catch (e) {
-        if (notify) showToast('Gagal terhubung ke URL Google Apps Script. Pastikan Deploy akses = Anyone.', 'warning');
-      } finally {
-        isCloudSyncing = false;
+      if (!url) return false;
+      if (isCloudSyncing && activeSyncPromise) {
+        return activeSyncPromise;
       }
-      return false;
+      isCloudSyncing = true;
+      activeSyncPromise = (async () => {
+        try {
+          const res = await fetchWithTimeout(`${url}?action=PULL_STATE&_t=${Date.now()}`, { cache: 'no-store' }, 7000);
+          const data = await res.json();
+          if (data && data.status === 'ok') {
+            let changed = false;
+
+            if (Array.isArray(data.users)) {
+              data.users.forEach(cu => {
+                const idx = AppState.users.findIndex(u => u.email.toLowerCase() === cu.email.toLowerCase());
+                if (idx < 0) {
+                  AppState.users.push(cu);
+                  changed = true;
+                } else {
+                  AppState.users[idx] = { ...AppState.users[idx], ...cu };
+                }
+              });
+            }
+
+            if (Array.isArray(data.questions) && data.questions.length > 0) {
+              data.questions.forEach(cq => {
+                if (!AppState.questions.some(q => q.id === cq.id)) {
+                  AppState.questions.push(cq);
+                  changed = true;
+                }
+              });
+            }
+
+            if (Array.isArray(data.results) && data.results.length > 0) {
+              data.results.forEach(cr => {
+                if (!AppState.results.some(r => r.id === cr.id || (r.userEmail === cr.userEmail && r.completedAt === cr.completedAt))) {
+                  AppState.results.push(cr);
+                  changed = true;
+                }
+              });
+            }
+
+            if (Array.isArray(data.questionHistory) && data.questionHistory.length > 0) {
+              data.questionHistory.forEach(qh => {
+                if (!AppState.questionHistory.some(x => x.uid === qh.uid)) {
+                  AppState.questionHistory.push(qh);
+                  changed = true;
+                }
+              });
+            }
+
+            if (Array.isArray(data.sessions)) {
+              const prevJson = JSON.stringify(AppState.sessions);
+              const nextJson = JSON.stringify(data.sessions);
+              if (prevJson !== nextJson) {
+                AppState.sessions = data.sessions;
+                if (AppState.currentUser?.role === 'admin' && !AppState.sessions.some(s => s.id === AppState.selectedMonitorSessionId)) {
+                  AppState.selectedMonitorSessionId = AppState.sessions[0]?.id || '';
+                }
+                changed = true;
+              }
+
+              if (AppState.currentUser?.role === 'user' && AppState.activeSessionObj && !AppState.activeSessionObj.isMandiri) {
+                const liveSes = AppState.sessions.find(s => s.id === AppState.activeSessionObj.id);
+                if (liveSes) {
+                  if (AppState.userView === 'lobby' && liveSes.status === 'ACTIVE') {
+                    savePersistentState();
+                    showToast('Administrator telah memulai ujian! Memasuki lembar soal...', 'success');
+                    startUserExamSession(liveSes);
+                    return true;
+                  }
+                  if (AppState.userView === 'exam' && liveSes.status === 'ENDED') {
+                    showToast('Sesi ujian telah diakhiri oleh Administrator.', 'warning');
+                    finishUserExam(true);
+                    return true;
+                  }
+                }
+              }
+            }
+
+            if (data.telemetry && typeof data.telemetry === 'object') {
+              const prevTel = JSON.stringify(AppState.liveProgress);
+              AppState.liveProgress = { ...AppState.liveProgress, ...data.telemetry };
+              if (JSON.stringify(AppState.liveProgress) !== prevTel) changed = true;
+            }
+
+            if (data.config) {
+              const keyMap = [
+                ['geminiApiKey', 'customApiKey', 'ayocoba_gemini_key'],
+                ['geminiApiKey2', 'backupApiKey2', 'ayocoba_gemini_key2'],
+                ['geminiApiKey3', 'backupApiKey3', 'ayocoba_gemini_key3'],
+                ['geminiApiKey4', 'backupApiKey4', 'ayocoba_gemini_key4'],
+                ['geminiApiKey5', 'backupApiKey5', 'ayocoba_gemini_key5']
+              ];
+              keyMap.forEach(([cfgField, stateField, storageKeyName]) => {
+                const cloudVal = (data.config[cfgField] || '').trim();
+                if (cloudVal && cloudVal !== AppState.aiConfig[stateField]) {
+                  AppState.aiConfig[stateField] = cloudVal;
+                  safeStorageSet(storageKeyName, cloudVal);
+                  changed = true;
+                }
+              });
+            }
+
+            if (changed) {
+              savePersistentState();
+              const isTypingAdmin = AppState.currentUser?.role === 'admin' && (AppState.adminTab === 'schedules' || AppState.adminTab === 'settings');
+              const isUserInExam = AppState.currentUser?.role === 'user' && AppState.userView === 'exam';
+              const isUserInBelajarForm = AppState.currentUser?.role === 'user' && AppState.userMainMenu === 'ayobelajar';
+              if (!isTypingAdmin && !isUserInExam && !isUserInBelajarForm) {
+                render(false);
+              }
+            }
+            if (notify) showToast('Sinkronisasi server berhasil!', 'success');
+            return true;
+          }
+        } catch (e) {
+          if (notify) showToast('Gagal terhubung ke URL Google Apps Script. Pastikan Deploy akses = Anyone.', 'warning');
+        } finally {
+          isCloudSyncing = false;
+          activeSyncPromise = null;
+        }
+        return false;
+      })();
+      return activeSyncPromise;
     }
 
     function syncUserTelemetry(status) {
@@ -1105,7 +1142,7 @@
             startUserExamSession(payload);
             return;
           }
-          render();
+          render(false);
         } else if (type === 'SESSION_END' && payload) {
           const idx = AppState.sessions.findIndex(s => s.id === payload.id);
           if (idx >= 0) AppState.sessions[idx] = payload;
@@ -1113,16 +1150,16 @@
             finishUserExam(true);
             return;
           }
-          render();
+          render(false);
         } else if (type === 'TELEMETRY' && payload?.key) {
           AppState.liveProgress[payload.key] = payload;
-          if (AppState.currentUser?.role === 'admin' && AppState.adminTab === 'monitor') render();
+          if (AppState.currentUser?.role === 'admin' && AppState.adminTab === 'monitor') render(false);
         }
       };
     }
 
     // =========================================================================
-    // 7. MESIN AI ANTI-LIMIT (5-KEY POOL + COOLDOWN + 4-MODEL + GAS PROXY)
+    // 7. MESIN AI ANTI-LIMIT & ANTI-HANG (DUKUNGAN AQ.Ab... + 5-KEY POOL)
     // =========================================================================
     function getAvailableGeminiKeys() {
       const rawKeys = [
@@ -1142,8 +1179,15 @@
       return [...new Set(rawKeys)];
     }
 
-    async function callGeminiApi(promptText, expectJson = false, temperature = 0.82, returnDiag = false) {
-      const keys = getAvailableGeminiKeys();
+    async function callGeminiApi(promptText, expectJson = false, temperature = 0.82, returnDiag = false, maxBudgetMs = 16000) {
+      let keys = getAvailableGeminiKeys();
+
+      if (keys.length === 0 && (AppState.gasConfig?.webAppUrl || '').trim()) {
+        await syncFromCloudGas(false);
+        keys = getAvailableGeminiKeys();
+      }
+
+      const startTime = Date.now();
       const now = Date.now();
       let lastErrorDetail = 'Belum ada API Key Gemini yang terpasang.';
 
@@ -1164,78 +1208,100 @@
       const finalKeysToTry = orderedKeys.length > 0 ? orderedKeys : keys;
 
       for (let kIdx = 0; kIdx < finalKeysToTry.length; kIdx++) {
+        if (Date.now() - startTime > maxBudgetMs) break;
         const apiKey = finalKeysToTry[kIdx];
+        const isAqKey = apiKey.startsWith('AQ.');
 
         for (let mIdx = 0; mIdx < models.length; mIdx++) {
+          if (Date.now() - startTime > maxBudgetMs) break;
           const modelName = models[mIdx];
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
 
-          const bodyObj = {
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: {
-              temperature: expectJson ? 0.9 : temperature,
-              maxOutputTokens: expectJson ? 8192 : 2048
+          // Kunci AQ.Ab... diprioritaskan ke endpoint Vertex AI Express terlebih dahulu
+          const endpoints = isAqKey
+            ? [
+                `https://aiplatform.googleapis.com/v1/publishers/google/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+                `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`
+              ]
+            : [
+                `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`
+              ];
+
+          for (let eIdx = 0; eIdx < endpoints.length; eIdx++) {
+            const elapsed = Date.now() - startTime;
+            if (elapsed > maxBudgetMs) break;
+            const remainingBudget = Math.max(2500, maxBudgetMs - elapsed);
+
+            const url = endpoints[eIdx];
+            const bodyObj = {
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: {
+                temperature: expectJson ? 0.9 : temperature,
+                maxOutputTokens: expectJson ? 8192 : 2048
+              }
+            };
+            if (expectJson) {
+              bodyObj.generationConfig.responseMimeType = 'application/json';
             }
-          };
-          if (expectJson) {
-            bodyObj.generationConfig.responseMimeType = 'application/json';
-          }
 
-          try {
-            const res = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(bodyObj)
-            });
+            try {
+              const res = await fetchWithTimeout(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(bodyObj)
+              }, Math.min(4800, remainingBudget));
 
-            if (res.status === 429) {
-              keyCooldownUntil[apiKey] = Date.now() + 65000;
-              activeKeyRotationIndex = (activeKeyRotationIndex + 1) % Math.max(1, keys.length);
-              lastErrorDetail = `HTTP 429 (Limit kuota sementara pada Key #${kIdx + 1})`;
-              break;
-            }
+              if (res.status === 429) {
+                keyCooldownUntil[apiKey] = Date.now() + 65000;
+                activeKeyRotationIndex = (activeKeyRotationIndex + 1) % Math.max(1, keys.length);
+                lastErrorDetail = `HTTP 429 (Limit kuota sementara pada Key #${kIdx + 1})`;
+                break;
+              }
 
-            if (!res.ok) {
-              const errBody = await res.json().catch(() => ({}));
-              const msg = errBody?.error?.message || `HTTP ${res.status}`;
-              lastErrorDetail = `${modelName}: ${msg}`;
+              if (!res.ok) {
+                const errBody = await res.json().catch(() => ({}));
+                const msg = errBody?.error?.message || `HTTP ${res.status}`;
+                lastErrorDetail = `${modelName}: ${msg}`;
 
-              if (res.status === 400 && expectJson) {
-                delete bodyObj.generationConfig.responseMimeType;
-                const retryRes = await fetch(url, {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(bodyObj)
-                });
-                if (retryRes.ok) {
-                  const retryData = await retryRes.json();
-                  const retryText = retryData?.candidates?.[0]?.content?.parts?.[0]?.text || null;
-                  if (retryText && retryText.trim().length > 0) {
-                    return returnDiag ? { ok: true, text: retryText.trim(), model: modelName } : retryText.trim();
+                if (res.status === 400 && expectJson) {
+                  delete bodyObj.generationConfig.responseMimeType;
+                  const retryRes = await fetchWithTimeout(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bodyObj)
+                  }, 4200);
+                  if (retryRes.ok) {
+                    const retryData = await retryRes.json();
+                    const retryText = retryData?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+                    if (retryText && retryText.trim().length > 0) {
+                      return returnDiag ? { ok: true, text: retryText.trim(), model: modelName } : retryText.trim();
+                    }
                   }
                 }
+                continue;
               }
-              continue;
-            }
 
-            const data = await res.json();
-            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
-            if (text && text.trim().length > 0) {
-              return returnDiag ? { ok: true, text: text.trim(), model: modelName } : text.trim();
+              const data = await res.json();
+              const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+              if (text && text.trim().length > 0) {
+                return returnDiag ? { ok: true, text: text.trim(), model: modelName } : text.trim();
+              }
+            } catch (e) {
+              lastErrorDetail = e.name === 'AbortError'
+                ? 'Waktu respons server habis (timeout)'
+                : `Koneksi jaringan terhambat (${e.message || 'Failed to fetch'})`;
             }
-          } catch (e) {
-            lastErrorDetail = `Koneksi jaringan terhambat (${e.message || 'Failed to fetch'})`;
           }
         }
       }
 
-      // Jalur Cadangan Server-Side via Google Apps Script Proxy
+      // Jalur Proxy Server Cadangan via Google Apps Script (mendukung AQ.Ab... & rotasi 5 Key)
       const gasUrl = (AppState.gasConfig?.webAppUrl || '').trim();
-      if (gasUrl && finalKeysToTry.length > 0) {
+      if (gasUrl && finalKeysToTry.length > 0 && (Date.now() - startTime <= maxBudgetMs + 4000)) {
         try {
-          const proxyRes = await fetch(
-            `${gasUrl}?action=ASK_AI_PROXY&prompt=${encodeURIComponent(promptText.slice(0, 3500))}&key=${encodeURIComponent(finalKeysToTry[0])}&_t=${Date.now()}`,
-            { cache: 'no-store' }
+          const proxyRes = await fetchWithTimeout(
+            `${gasUrl}?action=ASK_AI_PROXY&prompt=${encodeURIComponent(promptText.slice(0, 3500))}&key=${encodeURIComponent(finalKeysToTry[0])}&json=${expectJson ? '1' : '0'}&_t=${Date.now()}`,
+            { cache: 'no-store' },
+            7500
           );
           const proxyJson = await proxyRes.json();
           if (proxyJson && proxyJson.status === 'ok' && proxyJson.text) {
@@ -1247,21 +1313,18 @@
       return returnDiag ? { ok: false, error: lastErrorDetail } : null;
     }
 
-    // Mesin Penalaran Lokal Kontekstual Multi-Giliran (Anti-Pengulangan Jawaban!)
     function buildContextualOfflineMentorReply(prompt) {
       const cleanPrompt = prompt.trim();
       const lower = cleanPrompt.toLowerCase();
 
-      // 1. Jika user meminta contoh soal latihan langsung di chat ("buatkan soal...", "contoh soal...")
       if (/buatkan soal|contoh soal|latihan soal|tes soal|kasih soal/.test(lower)) {
         const sub = /tiu|hitung|deret|silogisme|angka/.test(lower) ? 'TIU' : /tkp|pelayanan|radikalisme|jejaring/.test(lower) ? 'TKP' : 'TWK';
-        const q = synthesizeRichHotsQuestion(sub, Math.floor(Math.random() * 50) + 1, '', 'Latihan Cepat AI Mentor');
+        const q = synthesizeRichHotsQuestion(sub, Math.floor(Math.random() * 50) + 1, '', 'Latihan Cepat AI Mentor', 'HOTS');
         const letters = ['A', 'B', 'C', 'D', 'E'];
         const bestIdx = q.subtest === 'TKP' ? q.weights.indexOf(5) : q.correctIndex;
         return `Berikut 1 soal latihan HOTS ${sub} untuk Anda:\n\n${q.text}\n${q.options.map((o, idx) => `${letters[idx]}. ${o}`).join('\n')}\n\n✔ Jawaban Tepat: ${letters[bestIdx]}\n💡 Pembahasan: ${q.explanation}`;
       }
 
-      // 2. Deteksi pertanyaan lanjutan agar tetap nyambung dengan topik diskusi sebelumnya
       const isFollowUp = /^(jelaskan|berikan|kasih|contoh|detail|maksudnya|lanjut|bagaimana cara|kenapa|mengapa|terus|apa bedanya|rumusnya)\b/.test(lower) && cleanPrompt.split(/\s+/).length <= 8;
       const prevUserMsgs = (AppState.mentorHistory || []).filter(m => m.role === 'user');
       const lastTopicContext = isFollowUp && prevUserMsgs.length >= 2
@@ -1274,7 +1337,6 @@
         .split(/\s+/)
         .filter(w => w.length >= 3 && !['apa', 'yang', 'dan', 'untuk', 'cara', 'bagaimana', 'jelaskan', 'tolong', 'soal', 'cpns', 'skd', 'dari', 'dengan', 'adalah', 'contoh', 'detail', 'lebih', 'rinci'].includes(w));
 
-      // 3. Telusuri kecocokan topik di seluruh Bank Soal (termasuk PDF yang diunggah Admin)
       const bank = AppState.questions || [];
       const scoredMatches = bank
         .map(q => {
@@ -1295,7 +1357,6 @@
         return `Analisis Topik "${cleanPrompt}" (${top.subtest} — ${top.topic}):\n\n• Inti Materi: ${top.explanation}\n• Penerapan dalam Soal: "${top.text}"\n• Kunci / Opsi Terbaik (${letters[ansIdx]}): ${top.options?.[ansIdx] || '-'}\n\n(Ketik "contoh soal ${top.subtest}" jika ingin langsung menguji pemahaman Anda pada topik ini.)`;
       }
 
-      // 4. Basis Pengetahuan Modul SKD Lengkap (10+ Modul Spesifik Anti-Pengulangan)
       const knowledgeModules = [
         {
           id: 'mod-uud',
@@ -1315,12 +1376,7 @@
         {
           id: 'mod-belanegara',
           regex: /bela negara|pertahanan|sishankamrata|ancaman|hibrida|nkri|wawasan nusantara/,
-          text: `Konsep Bela Negara & Ketahanan Nasional terkait "${cleanPrompt}":\n• Dasar Hukum: Pasal 27 ayat (3) & Pasal 30 UUD 1945 serta UU No. 3 Tahun 2002 tentang Pertahanan Negara.\n• 5 Nilai Dasar Bela Negara: Cinta tanah air, sadar berbangsa & bernegara, setia pada Pancasila sebagai ideologi negara, rela berkorban untuk bangsa & negara, serta memiliki kemampuan awal bela negara.\n• Sishankamrata: TNI sebagai komponen utama, sementara warga negara, sumber daya alam/buatan, dan sarana prasarana nasional menjadi komponen cadangan dan pendukung.`
-        },
-        {
-          id: 'mod-bahasa',
-          regex: /bahasa|kalimat efektif|eyd|ejaan|paragraf|ide pokok|simpulan bacaan|imbuhan/,
-          text: `Kaidah Bahasa Indonesia & Penalaran Bacaan untuk "${cleanPrompt}":\n• Ciri Kalimat Efektif: Memiliki subjek & predikat jelas, hemat kata (hindari pleonasme seperti "para hadirin sekalian" atau "agar supaya"), paralelisme bentuk imbuhan, serta logis.\n• Ide Pokok Paragraf: Cari kalimat utama di awal (deduktif) atau akhir (induktif) yang bersifat umum dan menaungi seluruh kalimat penjelas.`
+          text: `Konsep Bela Negara & Ketahanan Nasional terkait "${cleanPrompt}":\n• Dasar Hukum: Pasal 27 ayat (3) & Pasal 30 UUD 1945 serta UU No. 3 Tahun 2002 tentang Pertahanan Negara.\n• 5 Nilai Dasar Bela Negara: Cinta tanah air, sadar berbangsa & bernegara, setia pada Pancasila sebagai ideologi negara, rela berbangsa untuk bangsa & negara, serta memiliki kemampuan awal bela negara.\n• Sishankamrata: TNI sebagai komponen utama, sementara warga negara, sumber daya alam/buatan, dan sarana prasarana nasional menjadi komponen cadangan dan pendukung.`
         },
         {
           id: 'mod-silogisme',
@@ -1345,37 +1401,34 @@
         return matchedMod.text;
       }
 
-      // 5. Jika mode offline kehabisan modul spesifik untuk topik bebas yang sangat spesifik
       const hasKeys = getAvailableGeminiKeys().length > 0;
       if (hasKeys) {
         return `Koneksi ke server Gemini AI sedang mengalami kepadatan jaringan sementara untuk pertanyaan "${cleanPrompt}". Silakan kirim ulang pertanyaan Anda beberapa detik lagi, atau ketik topik spesifik seperti "contoh soal TWK", "rumus silogisme", "trik pecahan TIU", atau "strategi poin 5 TKP".`;
       }
-      return `Saat ini belum ada **Gemini API Key** yang terpasang sehingga AI Mentor berjalan dalam mode referensi Bank Data lokal.\n\nUntuk mengaktifkan tanya-jawab AI bebas untuk pertanyaan "${cleanPrompt}", tempelkan minimal satu **Gemini API Key** gratis dari Google AI Studio pada menu **Administrator → 5. Google Apps Script & AI** (atau klik tombol "+ Pasang API Key Sesi Ini" di atas).`;
+      return `Saat ini API Key Gemini belum terpasang untuk pertanyaan "${cleanPrompt}". Ketik topik spesifik seperti "contoh soal TWK", "rumus silogisme", "trik pecahan TIU", atau "strategi poin 5 TKP" untuk langsung berlatih.`;
     }
 
     // =========================================================================
-    // 8. GENERATOR SOAL HOTS BKN BERKUALITAS TINGGI (ANTI-TEMPLATE & DIVERSIFIKASI)
+    // 8. GENERATOR SOAL HOTS BKN CEPAT, ANTI-MACET, & DUKUNG TINGKAT KESULITAN
     // =========================================================================
     function analyzeQuestionBank() {
       const bank = AppState.questions || [];
       const counts = { TWK: 0, TIU: 0, TKP: 0 };
-      const topicMap = {};
       bank.forEach(q => {
         if (counts[q.subtest] !== undefined) counts[q.subtest]++;
-        if (q.topic) topicMap[q.topic] = (topicMap[q.topic] || 0) + 1;
       });
-      const topTopics = Object.entries(topicMap)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 6)
-        .map(([t]) => t);
-      return {
-        total: bank.length,
-        counts,
-        topTopics: topTopics.length ? topTopics : ['Nasionalisme', 'Integritas', 'Silogisme', 'Numerik', 'Pelayanan Publik']
-      };
+      return { total: bank.length, counts };
     }
 
-    async function generateSmartQuestions({ subtestFilter = 'ALL', customComp = null, totalCount = 10, focusTopic = '', sourceMode = 'AI_DIRECT', onProgress = null }) {
+    async function generateSmartQuestions({
+      subtestFilter = 'ALL',
+      customComp = null,
+      totalCount = 10,
+      focusTopic = '',
+      sourceMode = 'HYBRID_ALL',
+      difficultyFilter = 'ALL',
+      onProgress = null
+    }) {
       const bank = AppState.questions || [];
 
       let targetTwk = 0, targetTiu = 0, targetTkp = 0;
@@ -1399,51 +1452,42 @@
       const finalTotal = targetTwk + targetTiu + targetTkp;
       if (finalTotal <= 0) return [];
 
-      // Mode Campuran Ketiganya (Bank Soal + Variasi AI + Soal Baru AI)
-      if (sourceMode === 'HYBRID_ALL') {
-        const cBank = Math.max(1, Math.floor(finalTotal / 3));
-        const cVar = Math.max(1, Math.floor((finalTotal - cBank) / 2));
-        const cNew = Math.max(0, finalTotal - cBank - cVar);
+      const pickFromBank = (sub, n) => {
+        if (n <= 0) return [];
+        let pool = bank.filter(q => q.subtest === sub);
 
-        if (onProgress) onProgress('Meracik paket campuran: mengkurasi butir terpilih dari Bank Soal...');
-        const part1 = await generateSmartQuestions({ subtestFilter, totalCount: cBank, focusTopic, sourceMode: 'BANK_ONLY' });
+        if (difficultyFilter && difficultyFilter !== 'ALL') {
+          const diffPool = pool.filter(q => (q.difficulty || 'Sedang').toLowerCase() === difficultyFilter.toLowerCase());
+          if (diffPool.length > 0) pool = diffPool;
+        }
 
-        if (onProgress) onProgress('AI sedang mempelajari pola Bank Soal untuk menyusun variasi HOTS baru...');
-        const part2 = await generateSmartQuestions({ subtestFilter, totalCount: cVar, focusTopic, sourceMode: 'AI_VARIATION' });
+        if (focusTopic) {
+          const matched = pool.filter(q =>
+            (q.topic || '').toLowerCase().includes(focusTopic.toLowerCase()) ||
+            (q.text || '').toLowerCase().includes(focusTopic.toLowerCase())
+          );
+          if (matched.length > 0) pool = matched;
+        }
 
-        if (onProgress) onProgress('AI sedang menciptakan soal HOTS mandiri terbaru...');
-        const part3 = cNew > 0 ? await generateSmartQuestions({ subtestFilter, totalCount: cNew, focusTopic, sourceMode: 'AI_DIRECT' }) : [];
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        const out = [];
+        for (let i = 0; i < n; i++) {
+          if (i < shuffled.length) {
+            out.push({
+              ...cloneAndMaybeShuffleOptions(shuffled[i], true),
+              id: `BANK-${Date.now()}-${sub}-${i + 1}`,
+              difficulty: difficultyFilter !== 'ALL' ? difficultyFilter : (shuffled[i].difficulty || 'Sedang'),
+              originTag: 'Bank Soal Asli / PDF'
+            });
+          } else {
+            out.push(synthesizeRichHotsQuestion(sub, i + 1, focusTopic, 'Bank Soal Terapan', difficultyFilter));
+          }
+        }
+        return out;
+      };
 
-        return [...part1, ...part2, ...part3].slice(0, finalTotal);
-      }
-
-      // Mode 1: BANK_ONLY
       if (sourceMode === 'BANK_ONLY') {
-        const pickFromBank = (sub, n) => {
-          if (n <= 0) return [];
-          let pool = bank.filter(q => q.subtest === sub);
-          if (focusTopic) {
-            const matched = pool.filter(q =>
-              (q.topic || '').toLowerCase().includes(focusTopic.toLowerCase()) ||
-              (q.text || '').toLowerCase().includes(focusTopic.toLowerCase())
-            );
-            if (matched.length > 0) pool = matched;
-          }
-          const shuffled = [...pool].sort(() => Math.random() - 0.5);
-          const out = [];
-          for (let i = 0; i < n; i++) {
-            if (i < shuffled.length) {
-              out.push({
-                ...cloneAndMaybeShuffleOptions(shuffled[i], true),
-                id: `BANK-${Date.now()}-${sub}-${i + 1}`,
-                originTag: 'Bank Soal Asli / PDF'
-              });
-            } else {
-              out.push(synthesizeRichHotsQuestion(sub, i + 1, focusTopic, 'Bank Soal Terapan'));
-            }
-          }
-          return out;
-        };
+        if (onProgress) onProgress('Mengkurasi dan mengacak soal dari Bank Soal...');
         return [
           ...pickFromBank('TWK', targetTwk),
           ...pickFromBank('TIU', targetTiu),
@@ -1451,7 +1495,41 @@
         ];
       }
 
-      // Mode 2 & 3: AI_VARIATION atau AI_DIRECT (Batch 7 soal per panggilan + Anti-Repetition Memory)
+      if (sourceMode === 'HYBRID_ALL') {
+        const cBank = Math.max(1, Math.floor(finalTotal * 0.45));
+        const bankTwk = Math.round(targetTwk * 0.45);
+        const bankTiu = Math.round(targetTiu * 0.45);
+        const bankTkp = Math.max(0, cBank - bankTwk - bankTiu);
+
+        if (onProgress) onProgress('Mengkurasi butir unggulan dari Bank Soal...');
+        const partBank = [
+          ...pickFromBank('TWK', Math.min(targetTwk, bankTwk)),
+          ...pickFromBank('TIU', Math.min(targetTiu, bankTiu)),
+          ...pickFromBank('TKP', Math.min(targetTkp, bankTkp))
+        ];
+
+        const remTwk = Math.max(0, targetTwk - partBank.filter(x => x.subtest === 'TWK').length);
+        const remTiu = Math.max(0, targetTiu - partBank.filter(x => x.subtest === 'TIU').length);
+        const remTkp = Math.max(0, targetTkp - partBank.filter(x => x.subtest === 'TKP').length);
+
+        const partAi = (remTwk + remTiu + remTkp) > 0
+          ? await generateSmartQuestions({
+              customComp: { twk: remTwk, tiu: remTiu, tkp: remTkp },
+              totalCount: remTwk + remTiu + remTkp,
+              focusTopic,
+              sourceMode: 'AI_DIRECT',
+              difficultyFilter,
+              onProgress
+            })
+          : [];
+
+        return [...partBank, ...partAi].slice(0, finalTotal);
+      }
+
+      if (getAvailableGeminiKeys().length === 0 && (AppState.gasConfig?.webAppUrl || '').trim()) {
+        await syncFromCloudGas(false);
+      }
+
       const keys = getAvailableGeminiKeys();
       const collected = [];
       const planList = [];
@@ -1459,80 +1537,74 @@
       for (let i = 0; i < targetTiu; i++) planList.push('TIU');
       for (let i = 0; i < targetTkp; i++) planList.push('TKP');
 
-      const diversityAngles = [
-        'Skenario dilema pelayanan publik, konflik kepentingan, dan integritas konstitusional',
-        'Analisis hubungan sebab-akibat regulasi negara, silogisme majemuk, dan efisiensi birokrasi',
-        'Kasus transformasi digital pemerintahan, ketahanan siber, dan kolaborasi lintas unit',
-        'Pemecahan masalah kuantitatif terapan, deret bertingkat, dan kohesi sosial kebangsaan',
-        'Evaluasi kebijakan afirmatif daerah 3T, penalaran analitis jadwal, dan anti-radikalisme'
-      ];
+      const diffLabel = difficultyFilter === 'ALL'
+        ? 'Campuran Mudah, Sedang, dan HOTS'
+        : `Tingkat Kesulitan ${difficultyFilter}`;
+
+      const generationStartTime = Date.now();
+      const MAX_TOTAL_AI_WAIT_MS = 24000;
 
       if (keys.length > 0) {
-        const batchSize = 7;
+        const batchSize = 10;
         const totalBatches = Math.ceil(planList.length / batchSize);
 
         for (let b = 0; b < totalBatches; b++) {
+          if (Date.now() - generationStartTime > MAX_TOTAL_AI_WAIT_MS) {
+            if (onProgress) onProgress('Melengkapi sisa paket soal dengan mesin HOTS terapan...');
+            break;
+          }
+
           const sliceSubs = planList.slice(b * batchSize, (b + 1) * batchSize);
           const countTwk = sliceSubs.filter(s => s === 'TWK').length;
           const countTiu = sliceSubs.filter(s => s === 'TIU').length;
           const countTkp = sliceSubs.filter(s => s === 'TKP').length;
-          const angle = diversityAngles[b % diversityAngles.length];
 
           if (onProgress) {
-            onProgress(`AI sedang menyusun soal HOTS ${b * batchSize + 1}–${Math.min(planList.length, (b + 1) * batchSize)} dari ${planList.length} soal...`);
+            onProgress(`AI menyusun soal ${b * batchSize + 1}–${Math.min(planList.length, (b + 1) * batchSize)} dari ${planList.length} soal (${diffLabel})...`);
           }
 
           const sampleRefs = [...bank]
             .sort(() => Math.random() - 0.5)
-            .slice(0, 6)
+            .slice(0, 4)
             .map(s => `• [${s.subtest} | ${s.topic}] ${s.text}`)
             .join('\n');
 
-          const alreadyCreatedStems = collected
-            .slice(-10)
-            .map(c => `- ${c.text.slice(0, 75)}...`)
-            .join('\n');
-
           const styleDirective = sourceMode === 'AI_VARIATION'
-            ? `MISI UTAMA (ANALISA & VARIASI BANK SOAL):
-Pelajari struktur penalaran, kedalaman analisis HOTS, dan pola pengecoh dari Bank Soal berikut:
-${sampleRefs}
-Buatlah soal-soal VARIASI BARU yang menguji esensi konsep serupa dari Bank Soal tersebut, namun dengan latar kasus, tokoh, angka, dan redaksi opsi jawaban yang 100% BARU dan berbeda.`
-            : `MISI UTAMA (PENCIPTAAN SOAL HOTS MANDIRI):
-Gunakan seluruh kemampuan analisis psikometri CAT BKN Anda untuk merancang butir-butir soal HOTS SKD CPNS BARU yang autentik, segar, dan menuntut penalaran tingkat tinggi.`;
+            ? `Pelajari pola dari contoh Bank Soal berikut:\n${sampleRefs}\nSusun soal VARIASI BARU dengan skenario kasus dan angka yang 100% berbeda.`
+            : `Susun butir-butir soal SKD CPNS autentik standar BKN yang segar, jelas, dan menuntut ketelitian.`;
 
-          const prompt = `Anda adalah Ketua Tim Pakar Penyusun Soal Seleksi Kompetensi Dasar (SKD) CPNS Badan Kepegawaian Negara (BKN).
+          const prompt = `Anda adalah Pakar Penyusun Soal CAT SKD CPNS BKN.
 ${styleDirective}
 
-FOKUS SUDUT PANDANG BATCH #${b + 1}: ${angle}.
-KOMPOSISI BATCH INI (Total ${sliceSubs.length} soal):
-- TWK: ${countTwk} soal (Variasikan: studi kasus implementasi sila Pancasila, analisis pasal UUD 1945 pasca-amandemen, integritas & gratifikasi KPK, bela negara nonfisik, Bhinneka Tunggal Ika, serta kalimat efektif EYD V).
-- TIU: ${countTiu} soal (Variasikan: silogisme berantai & kontraposisi, penalaran analitis urutan/posisi/jadwal, deret angka bertingkat/larik ganda, perbandingan kuantitatif, soal cerita kecepatan/pekerja/aritmetika sosial, serta pecahan aljabar).
-- TKP: ${countTkp} soal (Variasikan: studi kasus situasional pelayanan publik kelompok rentan, jejaring kerja lintas unit, profesionalisme di bawah tekanan, literasi TIK & keamanan data, sosial budaya multikultural, serta anti-radikalisme).
-${focusTopic ? `- TOPIK PRIORITAS PESERTA: "${focusTopic}".` : ''}
-${alreadyCreatedStems ? `- JANGAN MENGULANG KONTEKS SOAL YANG SUDAH DIBUAT SEBELUMNYA:\n${alreadyCreatedStems}` : ''}
+TARGET TINGKAT KESULITAN: ${diffLabel}.
+KOMPOSISI BATCH INI (${sliceSubs.length} soal):
+- TWK: ${countTwk} soal
+- TIU: ${countTiu} soal
+- TKP: ${countTkp} soal
+${focusTopic ? `- TOPIK FOKUS: "${focusTopic}".` : ''}
 
-ATURAN KETAT ANTI-TEMPLATE & ANTI-MONOTON:
-1. DILARANG KERAS menulis awalan template seperti "[Variasi #1]", "Soal 1:", atau nomor soal di dalam teks pertanyaan. Tulis langsung narasi soal seperti naskah ujian CAT BKN sesungguhnya!
-2. Setiap soal dalam batch ini WAJIB memiliki kalimat pembuka, alur cerita kasus, dan sub-topik yang BERBEDA satu sama lain.
-3. Kelima opsi jawaban (A–E) harus homogen, setara panjangnya, realistis, dan memiliki pengecoh yang menguji ketelitian konsep.
-4. Untuk soal TIU pecahan, gunakan format [[pembilang/penyebut]] bila diperlukan.
-5. Sertakan "explanation" yang komprehensif: uraikan konsep kunci, langkah analisis sistematis, serta alasan mengapa kunci jawaban paling unggul dibanding opsi lainnya.
+ATURAN KETAT:
+1. DILARANG menulis label template seperti "[Variasi #1]" atau nomor soal di awal kalimat pertanyaan.
+2. Pilihan jawaban A–E harus homogen, realistis, dan setara.
+3. Pecahan TIU ditulis dalam format [[pembilang/penyebut]].
+4. Sertakan "explanation" yang jelas dan runtut.
 
 Kembalikan HANYA array JSON valid:
 [
   {
     "subtest": "TWK",
-    "topic": "Sub-Topik Spesifik",
-    "text": "Narasi soal lengkap...",
+    "topic": "Topik",
+    "difficulty": "${difficultyFilter === 'ALL' ? 'HOTS' : difficultyFilter}",
+    "text": "Narasi soal...",
     "options": ["Opsi A", "Opsi B", "Opsi C", "Opsi D", "Opsi E"],
     "correctIndex": 0,
     "weights": [5, 4, 3, 2, 1],
-    "explanation": "Pembahasan mendalam..."
+    "explanation": "Pembahasan..."
   }
 ]`;
 
-          const rawJson = await callGeminiApi(prompt, true, 0.92);
+          const remainingAiMs = Math.max(5000, MAX_TOTAL_AI_WAIT_MS - (Date.now() - generationStartTime));
+          const rawJson = await callGeminiApi(prompt, true, 0.9, false, Math.min(12000, remainingAiMs));
           if (rawJson) {
             try {
               let cleanedJson = rawJson.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
@@ -1544,38 +1616,69 @@ Kembalikan HANYA array JSON valid:
                   if (x && x.text && Array.isArray(x.options) && x.options.length === 5) {
                     const cleanText = String(x.text).replace(/^\[[^\]]+\]\s*/g, '').replace(/^\d+[\.\)]\s*/, '').trim();
                     const sub = ['TWK', 'TIU', 'TKP'].includes(x.subtest) ? x.subtest : (sliceSubs[idx] || 'TWK');
-                    collected.push({
+                    const rawObj = {
                       id: `AI-${Date.now()}-${b}-${idx + 1}`,
                       subtest: sub,
-                      topic: x.topic || focusTopic || `${sub} HOTS Terapan`,
-                      difficulty: 'HOTS',
+                      topic: x.topic || focusTopic || `${sub} Terapan`,
+                      difficulty: difficultyFilter !== 'ALL' ? difficultyFilter : (x.difficulty || 'HOTS'),
                       originTag: sourceMode === 'AI_VARIATION' ? 'Variasi Bank Soal (AI)' : 'Soal Baru AI Mandiri',
                       text: cleanText,
                       options: x.options.map(o => String(o).replace(/^[A-Ea-e][\.\)]\s*/, '').trim()),
                       correctIndex: typeof x.correctIndex === 'number' ? Math.min(4, Math.max(0, x.correctIndex)) : 0,
                       weights: sub === 'TKP' && Array.isArray(x.weights) && x.weights.length === 5 ? x.weights : (sub === 'TKP' ? [5, 4, 3, 2, 1] : undefined),
-                      explanation: x.explanation || 'Pembahasan disusun secara analitis berdasarkan kisi-kisi SKD BKN.'
-                    });
+                      explanation: x.explanation || 'Pembahasan disusun berdasarkan kisi-kisi SKD BKN.'
+                    };
+                    // Acak urutan opsi A–E agar posisi kunci jawaban/bobot 5 terdistribusi acak
+                    collected.push(cloneAndMaybeShuffleOptions(rawObj, true));
                   }
                 });
               }
             } catch (e) {}
+          } else {
+            break;
           }
         }
       }
 
-      // Lengkapi sisa soal jika offline/tanpa API Key dengan Mesin Sintesis Studi Kasus HOTS Kaya Variasi
+      // Lengkapi sisa soal secara instan dari Bank Soal sesuai tingkat kesulitan + Synthesizer HOTS
       while (collected.length < planList.length) {
-        const sub = planList[collected.length];
-        const tag = sourceMode === 'AI_VARIATION' ? 'Variasi Bank Soal (AI)' : 'Soal Baru AI Mandiri';
-        collected.push(synthesizeRichHotsQuestion(sub, collected.length + 1, focusTopic, tag));
+        const idx = collected.length;
+        const sub = planList[idx];
+        const tag = sourceMode === 'AI_VARIATION' ? 'Variasi Bank Soal (AI)' : 'Soal HOTS Terapan';
+
+        let matchingBank = bank.filter(q => q.subtest === sub);
+        if (difficultyFilter !== 'ALL') {
+          const byDiff = matchingBank.filter(q => (q.difficulty || 'Sedang').toLowerCase() === difficultyFilter.toLowerCase());
+          if (byDiff.length > 0) matchingBank = byDiff;
+        }
+        if (focusTopic) {
+          const byTopic = matchingBank.filter(q =>
+            (q.topic || '').toLowerCase().includes(focusTopic.toLowerCase()) ||
+            (q.text || '').toLowerCase().includes(focusTopic.toLowerCase())
+          );
+          if (byTopic.length > 0) matchingBank = byTopic;
+        }
+
+        const unusedFromBank = matchingBank.filter(bq => !collected.some(cq => cq.text.slice(0, 50) === bq.text.slice(0, 50)));
+        if (unusedFromBank.length > 0) {
+          const pick = unusedFromBank[Math.floor(Math.random() * unusedFromBank.length)];
+          collected.push({
+            ...cloneAndMaybeShuffleOptions(pick, true),
+            id: `CUR-${Date.now()}-${idx + 1}`,
+            difficulty: difficultyFilter !== 'ALL' ? difficultyFilter : (pick.difficulty || 'Sedang'),
+            originTag: tag
+          });
+        } else {
+          collected.push(synthesizeRichHotsQuestion(sub, idx + 1, focusTopic, tag, difficultyFilter));
+        }
       }
 
       return collected.slice(0, planList.length);
     }
 
-    // Mesin Sintesis Studi Kasus HOTS Kaya Variasi (Skenario Terapan + Parameter Dinamis)
-    function synthesizeRichHotsQuestion(subtest, seedIndex, focusTopic, originTag) {
+    function synthesizeRichHotsQuestion(subtest, seedIndex, focusTopic, originTag, difficultyFilter = 'ALL') {
+      const assignedDiff = difficultyFilter === 'ALL' ? 'HOTS' : difficultyFilter;
+
       const twkScenarios = [
         {
           topic: 'Integritas & Pengendalian Gratifikasi',
@@ -1641,19 +1744,6 @@ Kembalikan HANYA array JSON valid:
           ],
           correctIndex: 0,
           explanation: 'Opsi A efektif dan lugas. Opsi B pleonasme ("para hadirin sekalian"), Opsi C rancu konjungsi ("demi untuk... maka"), Opsi D tidak logis ("waktu dan tempat dipersilakan"), Opsi E mubazir ("hari Senin kemarin").'
-        },
-        {
-          topic: 'Pancasila — Keadilan Sosial & Ekonomi',
-          text: 'Program pemerataan akses infrastruktur digital hingga ke wilayah tertinggal, terdepan, dan terluar (3T) bertujuan agar masyarakat di daerah terpencil memperoleh kesempatan pendidikan dan ekonomi yang setara dengan wilayah perkotaan. Kebijakan tersebut merupakan perwujudan utama dari...',
-          options: [
-            'Sila kelima Pancasila, yakni keadilan sosial bagi seluruh rakyat Indonesia dalam pemerataan hasil pembangunan',
-            'Sila pertama Pancasila mengenai kebebasan menjalankan ibadah sesuai keyakinan masing-masing',
-            'Sila keempat Pancasila tentang mekanisme pengambilan keputusan melalui pemungutan suara terbanyak',
-            'Asas sentralisasi anggaran negara pada pusat-pusat pertumbuhan industri besar',
-            'Prinsip liberalisasi pasar bebas tanpa intervensi kebijakan afirmatif pemerintah'
-          ],
-          correctIndex: 0,
-          explanation: 'Pemerataan akses pembangunan dan keadilan distributif bagi seluruh wilayah tanah air merupakan inti pengamalan Sila ke-5 Pancasila (Keadilan Sosial bagi Seluruh Rakyat Indonesia).'
         }
       ];
 
@@ -1709,53 +1799,39 @@ Kembalikan HANYA array JSON valid:
           ],
           weights: [5, 1, 2, 3, 4],
           explanation: 'Literasi TIK ASN menuntut kesadaran keamanan informasi (cyber hygiene) serta langkah preventif melindungi sistem organisasi dari serangan rekayasa sosial (Skor 5 pada opsi A).'
-        },
-        {
-          topic: 'Sosial Budaya & Adaptasi Lingkungan',
-          text: 'Anda baru saja dimutasi ke kantor wilayah dengan latar belakang bahasa daerah dan kebiasaan komunikasi masyarakat yang cukup berbeda dari daerah asal Anda. Pada minggu pertama bertugas di loket informasi, beberapa warga tampak ragu menyampaikan keperluannya karena kendala bahasa. Upaya Anda adalah...',
-          options: [
-            'Belajar kosakata dasar sapaan lokal, menggunakan bahasa Indonesia yang sederhana dan ramah, serta meminta pendampingan rekan putra daerah saat melayani warga yang hanya fasih berbahasa daerah',
-            'Meminta setiap warga yang datang wajib menggunakan bahasa Indonesia baku tanpa pengecualian',
-            'Mengajukan permohonan pindah bagian ke unit administrasi belakang agar tidak berinteraksi langsung dengan warga',
-            'Menunggu warga membawa penerjemah pribadi sebelum berkas permohonannya diproses',
-            'Melayani secara singkat dengan isyarat tangan agar antrean cepat berkurang'
-          ],
-          weights: [5, 2, 1, 3, 4],
-          explanation: 'Kompetensi sosial budaya ASN tercermin dari kepekaan menghargai kearifan lokal dan kemampuan beradaptasi demi memastikan seluruh warga terlayani dengan setara (Skor 5 pada opsi A).'
         }
       ];
 
       if (subtest === 'TWK') {
         const picked = twkScenarios[(seedIndex + Math.floor(Math.random() * 2)) % twkScenarios.length];
-        return {
+        return cloneAndMaybeShuffleOptions({
           id: `SYN-TWK-${Date.now()}-${seedIndex}`,
           subtest: 'TWK',
           topic: focusTopic || picked.topic,
-          difficulty: 'HOTS',
+          difficulty: assignedDiff,
           originTag,
           text: picked.text,
           options: [...picked.options],
           correctIndex: picked.correctIndex,
           explanation: picked.explanation
-        };
+        }, true);
       }
 
       if (subtest === 'TKP') {
         const picked = tkpScenarios[(seedIndex + Math.floor(Math.random() * 2)) % tkpScenarios.length];
-        return {
+        return cloneAndMaybeShuffleOptions({
           id: `SYN-TKP-${Date.now()}-${seedIndex}`,
           subtest: 'TKP',
           topic: focusTopic || picked.topic,
-          difficulty: 'HOTS',
+          difficulty: assignedDiff,
           originTag,
           text: picked.text,
           options: [...picked.options],
           weights: [...picked.weights],
           explanation: picked.explanation
-        };
+        }, true);
       }
 
-      // TIU: 5 Variasi Perhitungan Numerik & Logika Analitis Dinamis
       const modeTiu = seedIndex % 5;
       if (modeTiu === 0) {
         const workersA = 12 + (seedIndex % 6) * 2;
@@ -1765,34 +1841,34 @@ Kembalikan HANYA array JSON valid:
         const workersB = candidates[0] || workersA;
         const daysB = Math.round(totalManDays / workersB);
         const diff = Math.abs(daysB - daysA);
-        return {
+        return cloneAndMaybeShuffleOptions({
           id: `SYN-TIU-${Date.now()}-${seedIndex}`,
           subtest: 'TIU',
           topic: focusTopic || 'Numerik — Perbandingan Berbalik Nilai',
-          difficulty: 'HOTS',
+          difficulty: assignedDiff,
           originTag,
           text: `Sebuah proyek pengembangan sistem arsip kepegawaian direncanakan rampung dalam waktu ${daysA} hari apabila dikerjakan oleh ${workersA} orang analis. Jika pimpinan menyesuaikan tim menjadi ${workersB} orang analis dengan produktivitas yang sama, berapa hari selisih waktu penyelesaian proyek dibandingkan rencana awal?`,
           options: [`${diff} hari`, `${diff + 2} hari`, `${diff + 4} hari`, `${Math.max(1, diff - 1)} hari`, `${diff + 5} hari`],
           correctIndex: 0,
           explanation: `Perbandingan berbalik nilai: Total beban kerja = ${workersA} × ${daysA} = ${totalManDays} orang-hari. Dengan ${workersB} orang, waktu baru = ${totalManDays} ÷ ${workersB} = ${daysB} hari. Selisih waktu = |${daysB} − ${daysA}| = ${diff} hari.`
-        };
+        }, true);
       } else if (modeTiu === 1) {
         const v1 = 30 + (seedIndex % 4) * 10;
         const v2 = v1 + 15;
         const headStartDist = (v1 * 20) / 60;
         const catchHours = headStartDist / (v2 - v1);
         const catchKm = Math.round(v2 * catchHours * 10) / 10;
-        return {
+        return cloneAndMaybeShuffleOptions({
           id: `SYN-TIU-${Date.now()}-${seedIndex}`,
           subtest: 'TIU',
           topic: focusTopic || 'Numerik — Kecepatan & Jarak Menyusul',
-          difficulty: 'HOTS',
+          difficulty: assignedDiff,
           originTag,
           text: `Kendaraan logistik pertama berangkat dari kantor wilayah menuju pos perbatasan dengan kecepatan rata-rata ${v1} km/jam. Sebanyak 20 menit kemudian, kendaraan pengawal berangkat melalui rute yang sama dengan kecepatan rata-rata ${v2} km/jam. Pada jarak berapa kilometer dari titik awal kendaraan pengawal tepat menyusul kendaraan pertama?`,
           options: [`${catchKm} km`, `${catchKm + 4} km`, `${Math.max(2, catchKm - 3)} km`, `${catchKm + 8} km`, `${catchKm + 12} km`],
           correctIndex: 0,
           explanation: `Selisih waktu = 20 menit = [[1/3]] jam. Jarak awal kendaraan pertama = ${v1} × [[1/3]] = ${headStartDist} km. Waktu menyusul = ${headStartDist} ÷ (${v2} − ${v1}) = ${catchHours} jam. Jarak susul = ${v2} × ${catchHours} = ${catchKm} km.`
-        };
+        }, true);
       } else if (modeTiu === 2) {
         const a1 = 4 + (seedIndex % 5);
         const d1 = 3 + (seedIndex % 4);
@@ -1801,23 +1877,23 @@ Kembalikan HANYA array JSON valid:
         const s1 = a1, s2 = b1, s3 = a1 + d1, s4 = b1 - d2, s5 = a1 + 2 * d1, s6 = b1 - 2 * d2;
         const ans1 = a1 + 3 * d1;
         const ans2 = b1 - 3 * d2;
-        return {
+        return cloneAndMaybeShuffleOptions({
           id: `SYN-TIU-${Date.now()}-${seedIndex}`,
           subtest: 'TIU',
           topic: focusTopic || 'Numerik — Deret Larik Ganda',
-          difficulty: 'Sedang',
+          difficulty: assignedDiff,
           originTag,
           text: `Tentukan dua suku berikutnya untuk melengkapi barisan bilangan berikut: ${s1}, ${s2}, ${s3}, ${s4}, ${s5}, ${s6}, ..., ...`,
           options: [`${ans1}, ${ans2}`, `${ans1 + 2}, ${ans2}`, `${ans1}, ${ans2 - 3}`, `${ans1 - 1}, ${ans2 + 2}`, `${ans1 + 3}, ${ans2 - 2}`],
           correctIndex: 0,
           explanation: `Pola dua larik berselang-seling: suku ganjil bertambah +${d1} (${s1}, ${s3}, ${s5}, ${ans1}) dan suku genap berkurang −${d2} (${s2}, ${s4}, ${s6}, ${ans2}).`
-        };
+        }, true);
       } else if (modeTiu === 3) {
-        return {
+        return cloneAndMaybeShuffleOptions({
           id: `SYN-TIU-${Date.now()}-${seedIndex}`,
           subtest: 'TIU',
           topic: focusTopic || 'Verbal — Silogisme & Modus Tollens',
-          difficulty: 'HOTS',
+          difficulty: assignedDiff,
           originTag,
           text: 'Diberikan premis-premis berikut: (1) Jika tata kelola arsip digital diterapkan secara disiplin maka waktu pencarian dokumen menjadi singkat. (2) Waktu pencarian dokumen tidak singkat atau indeks kepuasan masyarakat meningkat. (3) Ternyata indeks kepuasan masyarakat tidak meningkat. Simpulan yang sah adalah...',
           options: [
@@ -1829,19 +1905,19 @@ Kembalikan HANYA array JSON valid:
           ],
           correctIndex: 0,
           explanation: 'Dari premis (2) (~q ∨ r) dan premis (3) (~r), diperoleh ~q (waktu pencarian dokumen tidak singkat). Dengan modus tollens terhadap premis (1) (p → q), diperoleh ~p: tata kelola arsip digital tidak diterapkan secara disiplin.'
-        };
+        }, true);
       } else {
-        return {
+        return cloneAndMaybeShuffleOptions({
           id: `SYN-TIU-${Date.now()}-${seedIndex}`,
           subtest: 'TIU',
           topic: focusTopic || 'Verbal — Penalaran Analitis Urutan',
-          difficulty: 'HOTS',
+          difficulty: assignedDiff,
           originTag,
           text: 'Lima peserta seleksi (Arif, Bima, Citra, Dina, dan Eko) mengantre verifikasi berkas. Bima berada tepat di depan Citra. Arif tidak berada di urutan pertama maupun terakhir. Dina berada di urutan setelah Eko, sementara Eko berdiri tepat di belakang Citra. Siapakah yang berada pada urutan antrean pertama?',
           options: ['Bima', 'Arif', 'Citra', 'Eko', 'Dina'],
           correctIndex: 0,
           explanation: 'Susunan berurutan: Bima tepat di depan Citra (Bima - Citra), Eko tepat di belakang Citra (Bima - Citra - Eko), dan Dina setelah Eko (Bima - Citra - Eko - Dina). Karena Arif bukan pertama/terakhir, urutan lengkap dari depan adalah Bima, Arif, Citra, Eko, Dina.'
-        };
+        }, true);
       }
     }
 
@@ -1857,7 +1933,7 @@ Kembalikan HANYA array JSON valid:
       }
 
       AppState.pdfParsingProgress = `Membaca file "${file.name}"...`;
-      render();
+      render(false);
 
       try {
         const arrayBuffer = await file.arrayBuffer();
@@ -1882,7 +1958,7 @@ Kembalikan HANYA array JSON valid:
         if (extracted.length === 0) {
           AppState.pdfParsingProgress = '';
           showToast('Tidak ditemukan pola soal pilihan ganda A–E yang terbaca pada PDF tersebut.', 'warning');
-          render();
+          render(false);
           return;
         }
 
@@ -1899,11 +1975,11 @@ Kembalikan HANYA array JSON valid:
         savePersistentState();
         pushCloudSync('SYNC_QUESTIONS', AppState.questions.filter(q => q.sourcePdf));
         showToast(`Berhasil menganalisa "${file.name}": ${newlyAdded} soal baru ditambahkan ke Bank Soal!`, 'success');
-        render();
+        render(false);
       } catch (err) {
         AppState.pdfParsingProgress = '';
         showToast('Kesalahan membaca PDF: ' + (err.message || 'Format tidak didukung'), 'error');
-        render();
+        render(false);
       }
     };
 
@@ -1951,7 +2027,7 @@ Kembalikan HANYA array JSON valid:
           id: `PDF-IMP-${Date.now()}-${qNum}-${parsedList.length + 1}`,
           subtest,
           topic: `Ekstrak PDF (${fileName.slice(0, 24)})`,
-          difficulty: 'HOTS',
+          difficulty: qText.length > 180 ? 'HOTS' : 'Sedang',
           sourcePdf: fileName,
           text: qText,
           options: [optA, optB, optC, optD, optE],
@@ -1983,7 +2059,7 @@ Kembalikan HANYA array JSON valid:
           if (i < pool.length) {
             selected.push(cloneAndMaybeShuffleOptions(pool[i], isRandom));
           } else {
-            selected.push(synthesizeRichHotsQuestion(sub, i + 1, '', 'Bank Soal Terapan'));
+            selected.push(synthesizeRichHotsQuestion(sub, i + 1, '', 'Bank Soal Terapan', 'ALL'));
           }
         }
         return selected;
@@ -2126,12 +2202,12 @@ Kembalikan HANYA array JSON valid:
     // =========================================================================
     window.switchAuthMode = function(mode) {
       AppState.authMode = mode;
-      render();
+      render(true);
     };
 
     window.switchLandingTab = function(tab) {
       AppState.landingTab = tab;
-      render();
+      render(true);
     };
 
     window.switchUserMainMenu = function(menu) {
@@ -2141,14 +2217,16 @@ Kembalikan HANYA array JSON valid:
         pickNextMascotQuote(false);
       }
       savePersistentState();
-      render();
+      render(true);
     };
 
     window.switchBelajarSubMenu = function(sub) {
       AppState.belajarSubMenu = sub;
       AppState.aiPreviewQuestions = [];
+      AppState.aiLoading = false;
+      AppState.aiProgressLabel = '';
       savePersistentState();
-      render();
+      render(true);
     };
 
     const MASCOT_QUOTES_POOL = [
@@ -2161,7 +2239,7 @@ Kembalikan HANYA array JSON valid:
       'Kecerdasan bisa diasah, ketelitian bisa dilatih. Semakin sering kamu mengevaluasi pembahasan di AyoEvaluasi, semakin tajam instingmu!',
       'Jangan takut dengan soal panjang! Biasanya petunjuk utama jawaban sudah tersembunyi di kalimat terakhir pertanyaan.',
       'Pejuang NIP tangguh tidak menunggu waktu luang untuk belajar, melainkan meluangkan waktu setiap hari untuk berkembang.',
-      'Evaluasi kelemahanmu di tab Profil, lalu latih topik tersebut di AyoLatihan Mandiri. Kamu pasti bisa menembus peringkat teratas!',
+      'Evaluasi kelemahanmu di tab Profil, lalu latih topik tersebut di AyoCoba Mandiri. Kamu pasti bisa menembus peringkat teratas!',
       'Kunci menaklukkan TWK bukan sekadar menghafal pasal, melainkan memahami jiwa Pancasila dan integritas pelayanan negara.',
       'Satu paket simulasi selesai hari ini berarti satu langkah lebih siap menghadapi tekanan waktu 100 menit CAT sesungguhnya!',
       'Dalam soal silogisme TIU, selalu patuhi premis yang tertulis—jangan pernah menggunakan asumsi pribadi di luar pernyataan soal!',
@@ -2190,7 +2268,7 @@ Kembalikan HANYA array JSON valid:
       }
       AppState.mascotQuoteIndex = nextIdx;
       savePersistentState();
-      if (shouldRender) render();
+      if (shouldRender) render(false);
     }
 
     window.cycleMascotQuote = function() {
@@ -2200,20 +2278,20 @@ Kembalikan HANYA array JSON valid:
     window.toggleMentorDrawer = function() {
       AppState.mentorDrawerOpen = !AppState.mentorDrawerOpen;
       savePersistentState();
-      render();
+      render(false);
     };
 
     window.openQuickSessionApiKeyModal = function() {
       const modal = document.getElementById('modal-container');
       modal.innerHTML = `
-        <div class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 flow-enter">
+        <div class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 modal-enter">
           <div class="card-surface rounded-3xl max-w-md w-full p-6 shadow-2xl border">
             <h3 class="text-lg font-extrabold text-main">Hubungkan Gemini API Key</h3>
             <p class="text-xs text-muted mt-1">
-              Tempelkan API Key Gemini (<code>AIzaSy...</code>) agar AI Mentor dan AI pembuat soal berjalan penuh secara real-time di perangkat Anda.
+              Tempelkan API Key Gemini (<code>AQ.Ab...</code> atau <code>AIzaSy...</code>) agar AI Mentor dan AI pembuat soal berjalan penuh secara real-time di perangkat Anda.
             </p>
             <div class="mt-4">
-              <input id="quick-session-key" type="password" value="${escapeHtml(AppState.aiConfig.customApiKey || '')}" placeholder="Tempel AIzaSy... di sini" class="w-full px-4 py-3 rounded-2xl border input-surface text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              <input id="quick-session-key" type="password" value="${escapeHtml(AppState.aiConfig.customApiKey || '')}" placeholder="Tempel AQ.Ab... di sini" class="w-full px-4 py-3 rounded-2xl border input-surface text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
             </div>
             <div class="mt-5 flex items-center justify-end gap-2.5">
               <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-body hover:opacity-80">Batal</button>
@@ -2231,7 +2309,7 @@ Kembalikan HANYA array JSON valid:
       savePersistentState();
       closeModal();
       showToast(val ? 'Gemini API Key aktif! AI Mentor siap digunakan.' : 'API Key dikosongkan.', val ? 'success' : 'info');
-      render();
+      render(false);
     };
 
     window.handleUserRegister = function(e) {
@@ -2266,7 +2344,7 @@ Kembalikan HANYA array JSON valid:
       savePersistentState();
       pushCloudSync('REGISTER_USER', newUser);
       showToast(`Selamat datang, ${name}! Akun berhasil dibuat & disinkronkan.`, 'success');
-      render();
+      render(true);
     };
 
     window.handleUserLogin = async function(e) {
@@ -2309,7 +2387,7 @@ Kembalikan HANYA array JSON valid:
       savePersistentState();
       syncUserTelemetry('ONLINE_BERANDA');
       showToast(`Berhasil masuk sebagai ${found.name}.`, 'success');
-      render();
+      render(true);
     };
 
     window.handleAdminLogin = function(e) {
@@ -2327,7 +2405,7 @@ Kembalikan HANYA array JSON valid:
         AppState.adminTab = 'schedules';
         savePersistentState();
         showToast('Akses Administrator CAT berhasil dibuka.', 'success');
-        render();
+        render(true);
       } else {
         showToast('Kredensial Administrator tidak valid.', 'error');
       }
@@ -2340,7 +2418,7 @@ Kembalikan HANYA array JSON valid:
       AppState.mentorDrawerOpen = false;
       savePersistentState();
       showToast('Anda telah keluar dari sesi.', 'info');
-      render();
+      render(true);
     };
 
     window.handleUpdateUserProfile = function(e) {
@@ -2376,7 +2454,7 @@ Kembalikan HANYA array JSON valid:
 
       savePersistentState();
       showToast('Profil peserta berhasil diperbarui & disinkronkan!', 'success');
-      render();
+      render(false);
     };
 
     // --- ADMIN SESSION CONTROLS ---
@@ -2417,7 +2495,7 @@ Kembalikan HANYA array JSON valid:
       savePersistentState();
       await pushCloudSync('SYNC_SESSIONS', AppState.sessions);
       showToast(`Jadwal "${title}" dipublikasikan (Token: ${token})!`, 'success');
-      render();
+      render(false);
     };
 
     window.adminStartSessionNow = async function(id) {
@@ -2429,7 +2507,7 @@ Kembalikan HANYA array JSON valid:
       broadcastSync('SESSION_START', s);
       await pushCloudSync('SYNC_SESSIONS', AppState.sessions);
       showToast('Sesi ujian DIMULAI serentak & dikirim ke seluruh peserta!', 'success');
-      render();
+      render(false);
     };
 
     window.adminEndSessionNow = async function(id) {
@@ -2440,7 +2518,7 @@ Kembalikan HANYA array JSON valid:
       broadcastSync('SESSION_END', s);
       await pushCloudSync('SYNC_SESSIONS', AppState.sessions);
       showToast('Sesi ujian telah diakhiri.', 'info');
-      render();
+      render(false);
     };
 
     window.deleteAdminSession = async function(id) {
@@ -2451,7 +2529,7 @@ Kembalikan HANYA array JSON valid:
       savePersistentState();
       await pushCloudSync('SYNC_SESSIONS', AppState.sessions);
       showToast('Jadwal sesi dihapus.', 'info');
-      render();
+      render(false);
     };
 
     // --- USER EXAM & MANDIRI CONTROLS ---
@@ -2482,105 +2560,143 @@ Kembalikan HANYA array JSON valid:
         AppState.userView = 'lobby';
         savePersistentState();
         syncUserTelemetry('MENUNGGU_LOBBY');
-        render();
+        render(true);
       } else {
         startUserExamSession(found);
       }
     };
 
     window.handleStartAyoBelajarMandiri = async function(e, belajarMode) {
-      e.preventDefault();
+      if (e && e.preventDefault) e.preventDefault();
       if (AppState.aiLoading) return;
 
-      const prefix = belajarMode === 'AyoSimulasi' ? 'sim' : 'lat';
-      const category = document.getElementById(`${prefix}-category`).value;
-      const sourceMode = document.getElementById(`${prefix}-source`).value;
-      const dur = Math.max(1, parseInt(document.getElementById(`${prefix}-dur`).value || 30, 10));
-      const topic = document.getElementById(`${prefix}-topic`).value.trim();
+      const isSim = belajarMode === 'AyoSimulasi';
+      const prefix = isSim ? 'sim' : 'coba';
 
+      const sourceEl = document.getElementById(`${prefix}-source`);
+      const diffEl = document.getElementById(`${prefix}-difficulty`);
+      const durEl = document.getElementById(`${prefix}-dur`);
+      const topicEl = document.getElementById(`${prefix}-topic`);
+
+      const sourceMode = sourceEl ? sourceEl.value : 'HYBRID_ALL';
+      const difficultyFilter = diffEl ? diffEl.value : 'ALL';
+      const dur = Math.max(1, parseInt(durEl?.value || (isSim ? '100' : '25'), 10) || (isSim ? 100 : 25));
+      const topic = topicEl ? topicEl.value.trim() : '';
+
+      let category = 'ALL';
       let customComp = null;
-      let totalCount = 10;
+      let totalCount = isSim ? 110 : 20;
 
-      if (category === 'CUSTOM_SPLIT') {
-        const twk = Math.max(0, parseInt(document.getElementById(`${prefix}-twk`).value || 0, 10));
-        const tiu = Math.max(0, parseInt(document.getElementById(`${prefix}-tiu`).value || 0, 10));
-        const tkp = Math.max(0, parseInt(document.getElementById(`${prefix}-tkp`).value || 0, 10));
-        totalCount = twk + tiu + tkp;
-        if (totalCount < 1 || totalCount > 110) {
-          showToast('Total soal kustom harus berada di antara 1 sampai 110 soal.', 'error');
-          return;
-        }
-        customComp = { twk, tiu, tkp };
+      if (isSim) {
+        category = 'ALL';
+        const cntEl = document.getElementById('sim-count');
+        totalCount = Math.min(110, Math.max(1, parseInt(cntEl?.value || '30', 10) || 30));
       } else {
-        totalCount = Math.min(110, Math.max(1, parseInt(document.getElementById(`${prefix}-count`).value || 15, 10)));
+        const catEl = document.getElementById('coba-category');
+        category = catEl ? catEl.value : 'ALL';
+        if (category === 'CUSTOM_SPLIT') {
+          const twk = Math.max(0, parseInt(document.getElementById('coba-twk')?.value || '0', 10) || 0);
+          const tiu = Math.max(0, parseInt(document.getElementById('coba-tiu')?.value || '0', 10) || 0);
+          const tkp = Math.max(0, parseInt(document.getElementById('coba-tkp')?.value || '0', 10) || 0);
+          totalCount = twk + tiu + tkp;
+          if (totalCount < 1 || totalCount > 110) {
+            showToast('Total soal kustom harus berada di antara 1 sampai 110 soal.', 'error');
+            return;
+          }
+          customComp = { twk, tiu, tkp };
+        } else {
+          const cntEl = document.getElementById('coba-count');
+          totalCount = Math.min(110, Math.max(1, parseInt(cntEl?.value || '20', 10) || 20));
+        }
       }
 
       AppState.aiLoading = true;
-      AppState.aiProgressLabel = 'Menyiapkan lembar soal kustom Anda...';
-      render();
+      AppState.aiProgressLabel = 'Menyiapkan lembar ujian CAT Anda...';
+      render(false);
 
-      const generated = await generateSmartQuestions({
-        subtestFilter: category === 'CUSTOM_SPLIT' ? 'ALL' : category,
-        customComp,
-        totalCount,
-        focusTopic: topic,
-        sourceMode,
-        onProgress: (msg) => {
-          AppState.aiProgressLabel = msg;
-          const el = document.getElementById(`${prefix}-progress-label`);
-          if (el) el.textContent = msg;
+      try {
+        const generated = await generateSmartQuestions({
+          subtestFilter: category === 'CUSTOM_SPLIT' ? 'ALL' : category,
+          customComp,
+          totalCount,
+          focusTopic: topic,
+          sourceMode,
+          difficultyFilter,
+          onProgress: (msg) => {
+            AppState.aiProgressLabel = msg;
+            const el = document.getElementById(`${prefix}-progress-label`);
+            if (el) el.textContent = msg;
+          }
+        });
+
+        if (!Array.isArray(generated) || generated.length === 0) {
+          showToast('Gagal menyusun paket soal. Silakan coba kembali.', 'error');
+          return;
         }
-      });
 
-      AppState.aiLoading = false;
-      AppState.aiProgressLabel = '';
+        const diffBadge = difficultyFilter === 'ALL' ? 'Semua Tingkat' : `Level ${difficultyFilter}`;
+        const sessionObj = {
+          id: `mandiri-${prefix}-${Date.now()}`,
+          title: `${belajarMode} Mandiri • ${diffBadge} (${generated.length} Soal)`,
+          token: isSim ? 'SIMULASI' : 'AYOCOBA',
+          mode: belajarMode,
+          questionCount: generated.length,
+          durationMinutes: dur,
+          status: 'ACTIVE',
+          startedAt: Date.now(),
+          isMandiri: true
+        };
 
-      if (!generated || generated.length === 0) {
-        showToast('Gagal menyusun paket soal. Silakan coba lagi.', 'error');
-        render();
-        return;
+        startUserExamSession(sessionObj, generated);
+      } catch (err) {
+        showToast('Terjadi kendala saat menyiapkan sesi: ' + (err?.message || 'Silakan coba lagi.'), 'error');
+      } finally {
+        AppState.aiLoading = false;
+        AppState.aiProgressLabel = '';
+        savePersistentState();
+        if (AppState.userView !== 'exam') {
+          render(false);
+        }
       }
-
-      const sourceLabels = {
-        BANK_ONLY: 'Bank Soal',
-        AI_VARIATION: 'Variasi AI',
-        AI_DIRECT: 'Soal Baru AI',
-        HYBRID_ALL: 'Campuran Lengkap'
-      };
-
-      const sessionObj = {
-        id: `mandiri-${belajarMode.toLowerCase()}-${Date.now()}`,
-        title: `${belajarMode} Mandiri • ${sourceLabels[sourceMode] || ''} (${generated.length} Soal)`,
-        token: belajarMode === 'AyoSimulasi' ? 'SIMULASI' : 'LATIHAN',
-        mode: belajarMode,
-        questionCount: generated.length,
-        durationMinutes: dur,
-        status: 'ACTIVE',
-        startedAt: Date.now(),
-        isMandiri: true
-      };
-
-      startUserExamSession(sessionObj, generated);
     };
 
     function startUserExamSession(sessionObj, customQuestionList = null) {
-      AppState.activeSessionObj = sessionObj;
-      AppState.examQuestions = customQuestionList || buildExamPaper(sessionObj);
+      const paper = Array.isArray(customQuestionList) && customQuestionList.length > 0
+        ? customQuestionList
+        : buildExamPaper(sessionObj);
+
+      if (!paper || paper.length === 0) {
+        showToast('Soal belum tersedia untuk sesi ini.', 'error');
+        return;
+      }
+
+      closeModal();
+      const now = Date.now();
+      AppState.activeSessionObj = {
+        ...sessionObj,
+        startedAt: sessionObj.isMandiri ? now : (sessionObj.startedAt || now),
+        durationMinutes: Math.max(1, parseInt(sessionObj.durationMinutes || 30, 10))
+      };
+      AppState.examQuestions = paper;
       AppState.examAnswers = {};
       AppState.examDoubts = {};
       AppState.examCurrentIndex = 0;
-      AppState.examStartedAt = sessionObj.startedAt || Date.now();
+      AppState.examStartedAt = AppState.activeSessionObj.startedAt;
       AppState.mentorDrawerOpen = false;
+      AppState.aiLoading = false;
+      AppState.aiProgressLabel = '';
       AppState.userView = 'exam';
+
       savePersistentState();
       syncUserTelemetry('SEDANG_UJIAN');
-      render();
+      showToast(`Sesi ${AppState.activeSessionObj.title} dimulai! Selamat mengerjakan.`, 'success');
+      render(true);
     }
 
     function getRemainingSeconds() {
       if (!AppState.activeSessionObj) return 0;
       const start = AppState.activeSessionObj.startedAt || AppState.examStartedAt || Date.now();
-      const totalSec = (AppState.activeSessionObj.durationMinutes || 30) * 60;
+      const totalSec = Math.max(60, (AppState.activeSessionObj.durationMinutes || 30) * 60);
       const elapsed = Math.floor((Date.now() - start) / 1000);
       return Math.max(0, totalSec - elapsed);
     }
@@ -2589,28 +2705,28 @@ Kembalikan HANYA array JSON valid:
       AppState.examAnswers[AppState.examCurrentIndex] = optIndex;
       savePersistentState();
       syncUserTelemetry('SEDANG_UJIAN');
-      render();
+      render(false);
     };
 
     window.toggleExamDoubt = function() {
       const idx = AppState.examCurrentIndex;
       AppState.examDoubts[idx] = !AppState.examDoubts[idx];
       savePersistentState();
-      render();
+      render(false);
     };
 
     window.jumpToExamQuestion = function(idx) {
       if (idx >= 0 && idx < AppState.examQuestions.length) {
         AppState.examCurrentIndex = idx;
         savePersistentState();
-        render();
+        render(false);
       }
     };
 
     window.toggleExamNavPanel = function() {
       AppState.hideNavPanel = !AppState.hideNavPanel;
       savePersistentState();
-      render();
+      render(false);
     };
 
     window.openFinishExamModal = function() {
@@ -2618,7 +2734,7 @@ Kembalikan HANYA array JSON valid:
       const answered = Object.keys(AppState.examAnswers).length;
       const modal = document.getElementById('modal-container');
       modal.innerHTML = `
-        <div class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 flow-enter">
+        <div class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 modal-enter">
           <div class="card-surface rounded-3xl max-w-md w-full p-6 shadow-2xl border">
             <h3 class="text-lg font-extrabold text-main">Konfirmasi Selesai Ujian</h3>
             <p class="text-sm text-body mt-2">
@@ -2641,7 +2757,7 @@ Kembalikan HANYA array JSON valid:
     window.finishUserExam = function(isAutoTimeout = false) {
       const calc = calculateExamResult(AppState.examQuestions, AppState.examAnswers);
       const user = AppState.currentUser || { id: 'guest', name: 'Peserta Latihan', email: '-' };
-      const ses = AppState.activeSessionObj || { id: 'ai-session', title: 'Latihan Mandiri', mode: 'AyoLatihan' };
+      const ses = AppState.activeSessionObj || { id: 'ai-session', title: 'Latihan Mandiri', mode: 'AyoCoba' };
       const nowIso = getTodayIsoDate();
       const nowLabel = new Date().toLocaleString('id-ID');
 
@@ -2697,7 +2813,7 @@ Kembalikan HANYA array JSON valid:
       AppState.userView = 'report';
       savePersistentState();
       showToast(isAutoTimeout ? 'Waktu habis! Jawaban otomatis dikumpulkan.' : 'Ujian selesai! Rapor & AyoEvaluasi telah diperbarui.', 'success');
-      render();
+      render(true);
     };
 
     // =========================================================================
@@ -2717,12 +2833,12 @@ Kembalikan HANYA array JSON valid:
         .join('\n');
 
       AppState.mentorHistory.push({ role: 'user', text: prompt });
-      AppState.mentorHistory.push({ role: 'ai', text: 'Sedang menganalisa pertanyaan Anda sesuai konteks...', isPending: true });
-      render();
+      AppState.mentorHistory.push({ role: 'ai', text: 'Sedang menganalisa pertanyaan Anda...', isPending: true });
+      render(false);
 
       const fullPrompt = `Anda adalah AI Mentor pakar CAT SKD CPNS Indonesia (TWK, TIU, TKP) pada platform AyoCoba.
 Jawablah pertanyaan peserta secara langsung, akurat, kontekstual, terstruktur, dan mudah dipahami.
-DILARANG mengulang template atau jawaban yang sama berulang kali. Perhatikan konteks riwayat diskusi sebelumnya:
+Perhatikan konteks riwayat diskusi sebelumnya:
 
 RIWAYAT PERCAKAPAN SEBELUMNYA:
 ${recentContext}
@@ -2730,7 +2846,7 @@ ${recentContext}
 PERTANYAAN TERBARU PESERTA:
 "${prompt}"`;
 
-      const liveReply = await callGeminiApi(fullPrompt, false, 0.78);
+      const liveReply = await callGeminiApi(fullPrompt, false, 0.78, false, 15000);
 
       AppState.mentorHistory = AppState.mentorHistory.filter(m => !m.isPending);
       AppState.mentorHistory.push({
@@ -2738,7 +2854,7 @@ PERTANYAAN TERBARU PESERTA:
         text: liveReply || buildContextualOfflineMentorReply(prompt)
       });
       savePersistentState();
-      render();
+      render(false);
     };
 
     window.handleDeepExplainQuestion = async function(boxId, subtest, topic, qText, explanation, userChoiceText, keyChoiceText) {
@@ -2759,13 +2875,15 @@ Susun penjelasan dengan 3 poin ringkas:
 2. Analisis Mengapa Kunci Jawaban Tepat & Letak Jebakan Opsi Lain
 3. Trik Cepat Mengerjakan Soal Sejenis dalam <45 Detik`,
         false,
-        0.72
+        0.72,
+        false,
+        14000
       );
 
       const fallbackDetail = `1. Inti Konsep (${topic}): ${explanation}\n2. Analisis Pilihan: Fokus pada kata kunci utama di kalimat terakhir soal dan eliminasi opsi yang bertentangan dengan asas regulasi/logika.\n3. Trik Cepat: Tandai variabel atau kata sifat penentu terlebih dahulu sebelum membaca seluruh opsi panjang.`;
 
       box.innerHTML = `
-        <div class="mt-2.5 p-4 rounded-2xl subtle-surface border text-xs text-body leading-relaxed whitespace-pre-line flow-enter">
+        <div class="mt-2.5 p-4 rounded-2xl subtle-surface border text-xs text-body leading-relaxed whitespace-pre-line route-enter">
           <div class="font-extrabold text-amber-500 mb-1">Bedah Komprehensif AI Tutor:</div>
           <div>${escapeHtml(aiText || fallbackDetail)}</div>
         </div>
@@ -2776,7 +2894,7 @@ Susun penjelasan dengan 3 poin ringkas:
       if (AppState.profileAiLoading) return;
       const stats = computeUserProfileAnalytics();
       AppState.profileAiLoading = true;
-      render();
+      render(false);
 
       const summaryData = `
 Nama Peserta: ${AppState.currentUser?.name}
@@ -2791,22 +2909,23 @@ Kelemahan / Prioritas Utama: ${stats.weaknessText}`;
       const aiReport = await callGeminiApi(
         `Anda adalah Konselor Kelulusan CAT SKD CPNS. Analisa profil performa peserta berikut dan berikan Rencana Aksi Strategis yang konkret, terukur, dan memotivasi untuk meningkatkan skor SKD-nya:\n${summaryData}`,
         false,
-        0.76
+        0.76,
+        false,
+        14000
       );
 
       AppState.profileAiAnalysisText = aiReport || buildLocalProfileRecommendation(stats);
       AppState.profileAiLoading = false;
       savePersistentState();
-      render();
+      render(false);
     };
 
     // =========================================================================
-    // 13. KODE BACKEND GOOGLE APPS SCRIPT (Code.gs) — TANPA DRIVE/DOCS SCOPE BERAT
+    // 13. KODE BACKEND GOOGLE APPS SCRIPT (Code.gs)
     // =========================================================================
     function getGasBackendCode() {
       return `/**
- * BACKEND GOOGLE APPS SCRIPT — AYOCOBA CAT SKD CPNS (RINGAN & ANTI-PERINGATAN)
- * Menggunakan konversi HTML-to-PDF langsung (Utilities.newBlob) tanpa izin Drive/Docs berat!
+ * BACKEND GOOGLE APPS SCRIPT — AYOCOBA CAT SKD CPNS (VERSI LENGKAP & ANTI-LIMIT)
  */
 function getOrCreateSpreadsheet() {
   var props = PropertiesService.getScriptProperties();
@@ -2853,36 +2972,64 @@ function doGet(e) {
 
   if (action === 'ASK_AI_PROXY') {
     var prompt = (e && e.parameter && e.parameter.prompt) ? String(e.parameter.prompt) : '';
-    var apiKey = (e && e.parameter && e.parameter.key) ? String(e.parameter.key) : '';
-    if (!apiKey) {
-      var cfgSh = getOrCreateSheet(ss, 'Config_Global', ['Key', 'Value']).getDataRange().getValues();
-      for (var c = 1; c < cfgSh.length; c++) {
-        if (cfgSh[c][0] === 'geminiApiKey' && cfgSh[c][1]) { apiKey = String(cfgSh[c][1]); break; }
+    var paramKey = (e && e.parameter && e.parameter.key) ? String(e.parameter.key).trim() : '';
+    var expectJson = (e && e.parameter && e.parameter.json === '1');
+    var keyPool = [];
+    if (paramKey) keyPool.push(paramKey);
+
+    var cfgSh = getOrCreateSheet(ss, 'Config_Global', ['Key', 'Value']).getDataRange().getValues();
+    var keyNames = ['geminiApiKey', 'geminiApiKey2', 'geminiApiKey3', 'geminiApiKey4', 'geminiApiKey5'];
+    for (var c = 1; c < cfgSh.length; c++) {
+      var kName = String(cfgSh[c][0] || '').trim();
+      var kVal = String(cfgSh[c][1] || '').trim();
+      if (keyNames.indexOf(kName) > -1 && kVal && keyPool.indexOf(kVal) === -1) {
+        keyPool.push(kVal);
       }
     }
-    if (!apiKey || !prompt) {
+
+    if (keyPool.length === 0 || !prompt) {
       return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'Missing key or prompt' })).setMimeType(ContentService.MimeType.JSON);
     }
+
     var models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview'];
-    for (var m = 0; m < models.length; m++) {
-      try {
-        var ep = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[m] + ':generateContent?key=' + apiKey;
-        var resp = UrlFetchApp.fetch(ep, {
-          method: 'post',
-          contentType: 'application/json',
-          muteHttpExceptions: true,
-          payload: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        });
-        if (resp.getResponseCode() === 200) {
-          var parsed = JSON.parse(resp.getContentText());
-          var reply = parsed.candidates && parsed.candidates[0] && parsed.candidates[0].content && parsed.candidates[0].content.parts[0].text;
-          if (reply) {
-            return ContentService.createTextOutput(JSON.stringify({ status: 'ok', text: reply })).setMimeType(ContentService.MimeType.JSON);
-          }
+    for (var kIdx = 0; kIdx < keyPool.length; kIdx++) {
+      var apiKey = keyPool[kIdx];
+      var isAq = apiKey.indexOf('AQ.') === 0;
+      for (var m = 0; m < models.length; m++) {
+        var endpoints = isAq
+          ? [
+              'https://aiplatform.googleapis.com/v1/publishers/google/models/' + models[m] + ':generateContent?key=' + encodeURIComponent(apiKey),
+              'https://generativelanguage.googleapis.com/v1beta/models/' + models[m] + ':generateContent?key=' + encodeURIComponent(apiKey)
+            ]
+          : [
+              'https://generativelanguage.googleapis.com/v1beta/models/' + models[m] + ':generateContent?key=' + encodeURIComponent(apiKey)
+            ];
+
+        for (var epIdx = 0; epIdx < endpoints.length; epIdx++) {
+          try {
+            var payloadObj = { contents: [{ parts: [{ text: prompt }] }] };
+            if (expectJson) {
+              payloadObj.generationConfig = { responseMimeType: 'application/json' };
+            }
+            var resp = UrlFetchApp.fetch(endpoints[epIdx], {
+              method: 'post',
+              contentType: 'application/json',
+              muteHttpExceptions: true,
+              payload: JSON.stringify(payloadObj)
+            });
+            if (resp.getResponseCode() === 200) {
+              var parsed = JSON.parse(resp.getContentText());
+              var reply = parsed.candidates && parsed.candidates[0] && parsed.candidates[0].content && parsed.candidates[0].content.parts[0].text;
+              if (reply) {
+                return ContentService.createTextOutput(JSON.stringify({ status: 'ok', text: reply })).setMimeType(ContentService.MimeType.JSON);
+              }
+            }
+            if (resp.getResponseCode() === 429) break;
+          } catch (err) {}
         }
-      } catch (err) {}
+      }
     }
-    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'All proxy models busy' })).setMimeType(ContentService.MimeType.JSON);
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'All proxy keys/models busy' })).setMimeType(ContentService.MimeType.JSON);
   }
 
   if (action === 'PULL_STATE') {
@@ -3059,7 +3206,6 @@ function doPost(e) {
       return ContentService.createTextOutput(JSON.stringify({ status: 'config_saved' })).setMimeType(ContentService.MimeType.JSON);
     }
 
-    // Pembuatan Rapor PDF langsung dari HTML Blob (Tanpa DriveApp/DocumentApp sehingga lebih cepat & aman)
     if (raw.action === 'SEND_RAPOR_EMAIL' && raw.payload) {
       var data = raw.payload;
       var statusText = data.overallPassed ? 'LULUS PASSING GRADE' : 'BELUM MEMENUHI AMBANG BATAS';
@@ -3139,9 +3285,9 @@ function doPost(e) {
     function renderThemeSwitcher() {
       const m = AppState.themeMode || 'system';
       const btnCls = (val) =>
-        `px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all duration-300 flex items-center gap-1 ${
+        `px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all duration-200 flex items-center gap-1 ${
           m === val
-            ? 'bg-amber-400 text-navy-900 shadow-sm scale-[1.03]'
+            ? 'bg-amber-400 text-navy-900 shadow-sm'
             : 'text-white/80 hover:text-white hover:bg-white/10'
         }`;
 
@@ -3162,10 +3308,10 @@ function doPost(e) {
 
     function renderAvatarBadge(avatarId = 'garuda', sizeClass = 'w-14 h-14') {
       const configs = {
-        garuda: { bg: 'from-amber-400 to-orange-500', label: 'Elang Garuda', svg: '<path d="M12 2L4 7v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V7l-8-5z"/><path d="M9 12l2 2 4-4"/>' },
-        scholar: { bg: 'from-sky-400 to-blue-600', label: 'Cendekia ASN', svg: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>' },
-        rocket: { bg: 'from-emerald-400 to-teal-600', label: 'Pejuang NIP', svg: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z"/>' },
-        shield: { bg: 'from-purple-500 to-indigo-600', label: 'Abdi Negara', svg: '<circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 014-4h4a4 4 0 014 4v2"/>' }
+        garuda: { bg: 'from-amber-400 to-orange-500', svg: '<path d="M12 2L4 7v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V7l-8-5z"/><path d="M9 12l2 2 4-4"/>' },
+        scholar: { bg: 'from-sky-400 to-blue-600', svg: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>' },
+        rocket: { bg: 'from-emerald-400 to-teal-600', svg: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z"/>' },
+        shield: { bg: 'from-purple-500 to-indigo-600', svg: '<circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 014-4h4a4 4 0 014 4v2"/>' }
       };
       const cfg = configs[avatarId] || configs.garuda;
       return `
@@ -3188,7 +3334,7 @@ function doPost(e) {
       }
 
       return `
-        <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 text-white rounded-3xl p-5 sm:p-6 shadow-xl border border-white/10 flex flex-col sm:flex-row items-center gap-5 stagger-1">
+        <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 text-white rounded-3xl p-5 sm:p-6 shadow-xl border border-white/10 flex flex-col sm:flex-row items-center gap-5">
           <div onclick="cycleMascotQuote()" title="Klik maskot untuk motivasi baru!" class="cursor-pointer mascot-float relative flex-shrink-0 w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 p-1 shadow-lg shadow-amber-500/25">
             <div class="w-full h-full rounded-[20px] bg-navy-950 flex items-center justify-center relative overflow-hidden">
               <svg viewBox="0 0 64 64" class="w-16 h-16">
@@ -3225,7 +3371,6 @@ function doPost(e) {
       `;
     }
 
-    // Floating AI Mentor Drawer untuk Peserta
     function renderFloatingMentorWidget() {
       const keysCount = getAvailableGeminiKeys().length;
       return `
@@ -3237,7 +3382,7 @@ function doPost(e) {
                   <div class="text-sm font-black flex items-center gap-2">
                     <span>AI Mentor SKD</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${keysCount > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-400/20 text-amber-300'}">
-                      ${keysCount > 0 ? `Gemini Live (${keysCount} Key)` : 'Mode Bank Lokal'}
+                      ${keysCount > 0 ? `Gemini Live (${keysCount} Key)` : 'Mode Cerdas Lokal'}
                     </span>
                   </div>
                   <div class="text-[11px] text-slate-300">Tanya materi TWK, trik TIU, atau bedah TKP</div>
@@ -3271,7 +3416,7 @@ function doPost(e) {
             </div>
           ` : ''}
 
-          <button onclick="toggleMentorDrawer()" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-700 text-white border border-amber-400/50 shadow-xl flex items-center gap-2.5 transition-all duration-300 hover:scale-[1.03]">
+          <button onclick="toggleMentorDrawer()" class="px-4 py-3 rounded-2xl bg-gradient-to-r from-navy-900 to-navy-800 hover:from-navy-800 hover:to-navy-700 text-white border border-amber-400/50 shadow-xl flex items-center gap-2.5 transition-all duration-200 hover:scale-[1.03]">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
             <span class="text-xs font-extrabold text-amber-400">Tanya AI Mentor</span>
           </button>
@@ -3282,8 +3427,9 @@ function doPost(e) {
     // =========================================================================
     // 15. RENDERER HALAMAN LOGIN / PENDAFTARAN / AI MENTOR PUBLIK
     // =========================================================================
-    function renderAuthPage() {
+    function renderAuthPage(animateRoute = false) {
       const isAiTab = AppState.landingTab === 'ai_studio';
+      const animCls = animateRoute ? 'route-enter' : '';
 
       return `
         <div class="min-h-screen flex flex-col app-surface">
@@ -3292,10 +3438,10 @@ function doPost(e) {
               ${renderLogoBrand()}
               <div class="flex items-center gap-2 sm:gap-3">
                 <nav class="flex items-center gap-1.5 bg-white/10 p-1 rounded-2xl">
-                  <button onclick="switchLandingTab('portal')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${!isAiTab ? 'bg-amber-400 text-navy-900 shadow' : 'text-white/80 hover:text-white'}">
+                  <button onclick="switchLandingTab('portal')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 ${!isAiTab ? 'bg-amber-400 text-navy-900 shadow' : 'text-white/80 hover:text-white'}">
                     Portal Ujian CAT
                   </button>
-                  <button onclick="switchLandingTab('ai_studio')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${isAiTab ? 'bg-amber-400 text-navy-900 shadow' : 'text-white/80 hover:text-white'}">
+                  <button onclick="switchLandingTab('ai_studio')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 ${isAiTab ? 'bg-amber-400 text-navy-900 shadow' : 'text-white/80 hover:text-white'}">
                     AI Mentor SKD
                   </button>
                 </nav>
@@ -3305,29 +3451,29 @@ function doPost(e) {
           </header>
 
           ${isAiTab ? `
-            <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 flow-enter">
+            <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 ${animCls}">
               ${renderAiMentorCard('mentor-input')}
             </main>
           ` : `
-            <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center flow-enter">
+            <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center ${animCls}">
               <div class="lg:col-span-7 bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700 text-white rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden border border-white/10">
                 <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
                   Simulasi <span class="text-amber-400">CAT SKD CPNS</span> Terpadu & Real-Time
                 </h1>
                 <p class="mt-3 text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
-                  Latihan dan evaluasi seleksi CPNS berbasis komputer dengan standar ambang batas BKN (TWK, TIU, TKP), bank soal PDF HOTS, generator variasi soal AI cerdas, arsip evaluasi per butir soal, serta grafik analisis perkembangan kemampuan.
+                  Latihan dan evaluasi seleksi CPNS berbasis komputer dengan standar ambang batas BKN (TWK, TIU, TKP), bank soal PDF HOTS, simulasi otomatis terkalibrasi, kustomisasi mandiri AyoCoba, serta arsip evaluasi mendalam.
                 </p>
 
                 <div class="relative mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div class="drift-1 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center shadow-lg">
                     <div class="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center mx-auto mb-2 font-black">CAT</div>
-                    <div class="text-xs font-extrabold">Simulasi & Token Real-Time</div>
-                    <div class="text-[11px] text-slate-300 mt-1">Sinkronisasi serentak Admin & Peserta</div>
+                    <div class="text-xs font-extrabold">AyoSimulasi & Token Live</div>
+                    <div class="text-[11px] text-slate-300 mt-1">Campuran TWK, TIU, TKP otomatis</div>
                   </div>
                   <div class="drift-2 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center shadow-lg">
                     <div class="w-10 h-10 rounded-xl bg-sky-400/20 text-sky-300 flex items-center justify-center mx-auto mb-2 font-black">AI</div>
-                    <div class="text-xs font-extrabold">AyoBelajar & AyoEvaluasi</div>
-                    <div class="text-[11px] text-slate-300 mt-1">Variasi soal HOTS & bedah pembahasan</div>
+                    <div class="text-xs font-extrabold">AyoCoba & AyoEvaluasi</div>
+                    <div class="text-[11px] text-slate-300 mt-1">Kustomisasi subtes, level & bedah soal</div>
                   </div>
                   <div class="drift-3 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center shadow-lg">
                     <div class="w-10 h-10 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center mx-auto mb-2 font-black">PG</div>
@@ -3345,13 +3491,13 @@ function doPost(e) {
                 ` : ''}
 
                 <div class="grid grid-cols-3 gap-1.5 pill-surface p-1.5 rounded-2xl mb-6">
-                  <button onclick="switchAuthMode('user_login')" class="py-2.5 rounded-xl text-xs font-bold transition ${AppState.authMode === 'user_login' ? 'bg-navy-800 text-white shadow' : 'text-body hover:opacity-80'}">
+                  <button onclick="switchAuthMode('user_login')" class="py-2.5 rounded-xl text-xs font-bold transition-all duration-200 ${AppState.authMode === 'user_login' ? 'bg-navy-800 text-white shadow' : 'text-body hover:opacity-80'}">
                     Masuk Peserta
                   </button>
-                  <button onclick="switchAuthMode('user_register')" class="py-2.5 rounded-xl text-xs font-bold transition ${AppState.authMode === 'user_register' ? 'bg-navy-800 text-white shadow' : 'text-body hover:opacity-80'}">
+                  <button onclick="switchAuthMode('user_register')" class="py-2.5 rounded-xl text-xs font-bold transition-all duration-200 ${AppState.authMode === 'user_register' ? 'bg-navy-800 text-white shadow' : 'text-body hover:opacity-80'}">
                     Daftar Baru
                   </button>
-                  <button onclick="switchAuthMode('admin_login')" class="py-2.5 rounded-xl text-xs font-bold transition ${AppState.authMode === 'admin_login' ? 'bg-amber-400 text-navy-900 shadow' : 'text-body hover:opacity-80'}">
+                  <button onclick="switchAuthMode('admin_login')" class="py-2.5 rounded-xl text-xs font-bold transition-all duration-200 ${AppState.authMode === 'admin_login' ? 'bg-amber-400 text-navy-900 shadow' : 'text-body hover:opacity-80'}">
                     Administrator
                   </button>
                 </div>
@@ -3421,7 +3567,7 @@ function doPost(e) {
     }
 
     // =========================================================================
-    // 16. RENDERER PESERTA: STRICT 3 MENU UTAMA (BERANDA, AYOBELAJAR, PROFIL)
+    // 16. RENDERER PESERTA: 3 MENU UTAMA (BERANDA, AYOBELAJAR, PROFIL)
     // =========================================================================
     function renderUserHeader() {
       const user = AppState.currentUser;
@@ -3439,9 +3585,9 @@ function doPost(e) {
               ${renderLogoBrand()}
               <nav class="flex items-center gap-1.5 bg-white/10 p-1 rounded-2xl">
                 ${navItems.map(it => `
-                  <button onclick="switchUserMainMenu('${it.id}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all duration-300 ${
+                  <button onclick="switchUserMainMenu('${it.id}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all duration-200 ${
                     menu === it.id
-                      ? 'bg-amber-400 text-navy-950 shadow-md scale-[1.03]'
+                      ? 'bg-amber-400 text-navy-950 shadow-md'
                       : 'text-white/80 hover:text-white hover:bg-white/10'
                   }">
                     ${it.label}
@@ -3468,17 +3614,18 @@ function doPost(e) {
       `;
     }
 
-    function renderUserShell() {
+    function renderUserShell(animateRoute = false) {
       const user = AppState.currentUser;
       const myResults = (AppState.results || []).filter(r => r.userId === user.id || r.userEmail === user.email);
       const menu = AppState.userMainMenu || 'beranda';
+      const animCls = animateRoute ? 'route-enter' : '';
 
       return `
         <div class="min-h-screen flex flex-col app-surface pb-16">
           ${renderUserHeader()}
-          <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flow-enter">
+          <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 ${animCls}">
             ${menu === 'beranda' ? renderMenuBeranda(user, myResults) :
-              menu === 'ayobelajar' ? renderMenuAyoBelajar(user) :
+              menu === 'ayobelajar' ? renderMenuAyoBelajar(user, animateRoute) :
               renderMenuProfil(user, myResults)}
           </main>
           ${renderFloatingMentorWidget()}
@@ -3499,12 +3646,9 @@ function doPost(e) {
       const passedCount = myResults.filter(r => r.passing?.overallPassed).length;
 
       return `
-        <!-- 1. Maskot Penyemangat & Motivasi Acak -->
         ${renderMotivationalMascot(user.name, myResults)}
 
-        <!-- 2. Grid Input Token + Info Sesi Aktif Admin (AyoLatihan & AyoSimulasi) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 stagger-2">
-          <!-- Kotak Input Token -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-5 card-surface rounded-3xl p-6 shadow-md border flex flex-col justify-between">
             <div>
               <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[11px] font-extrabold">
@@ -3512,7 +3656,7 @@ function doPost(e) {
               </span>
               <h2 class="text-xl font-black text-main mt-2.5">Masukkan Token Ujian CAT</h2>
               <p class="text-xs text-muted mt-1">
-                Masukkan kode token sesi <b>AyoLatihan</b> atau <b>AyoSimulasi</b> yang dibagikan oleh Administrator untuk bergabung ke Ruang Tunggu / Lembar Ujian.
+                Masukkan kode token sesi yang dibagikan oleh Administrator untuk bergabung ke Ruang Tunggu / Lembar Ujian.
               </p>
 
               <form onsubmit="handleJoinTokenSession(event)" class="mt-5 space-y-3">
@@ -3531,13 +3675,12 @@ function doPost(e) {
             </div>
           </div>
 
-          <!-- Info Sesi Aktif (AyoLatihan & AyoSimulasi dari Admin) -->
           <div class="lg:col-span-7 card-surface rounded-3xl p-6 shadow-md border flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-2 mb-4">
                 <div>
                   <h2 class="text-lg font-extrabold text-main">Info Sesi Aktif & Terjadwal (Admin)</h2>
-                  <p class="text-xs text-muted">Daftar sesi AyoLatihan dan AyoSimulasi yang tersedia saat ini.</p>
+                  <p class="text-xs text-muted">Daftar sesi terjadwal yang tersedia saat ini.</p>
                 </div>
                 <button onclick="syncFromCloudGas(true)" class="px-3 py-1.5 rounded-xl pill-surface text-xs font-bold hover:opacity-80 transition">
                   Segarkan Info
@@ -3586,8 +3729,7 @@ function doPost(e) {
           </div>
         </div>
 
-        <!-- 3. Riwayat Ringkas Pengerjaan / Tryout -->
-        <div class="card-surface rounded-3xl p-6 shadow-md border stagger-3">
+        <div class="card-surface rounded-3xl p-6 shadow-md border">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
               <h3 class="text-lg font-extrabold text-main">Riwayat Ringkas Pengerjaan & Tryout</h3>
@@ -3683,31 +3825,32 @@ function doPost(e) {
       if (myResults[idx] && myResults[idx].reviewItems) {
         AppState.lastReport = myResults[idx];
         AppState.userView = 'report';
-        render();
+        render(true);
       }
     };
 
-    // --- MENU 2: AYOBELAJAR (3 SUB-MENU: AYOLATIHAN MANDIRI, AYOSIMULASI MANDIRI, AYOEVALUASI) ---
-    function renderMenuAyoBelajar(user) {
-      const sub = AppState.belajarSubMenu || 'latihan';
+    // --- MENU 2: AYOBELAJAR (AYOSIMULASI, AYOCOBA, AYOEVALUASI) ---
+    function renderMenuAyoBelajar(user, animateSub = false) {
+      const sub = AppState.belajarSubMenu || 'simulasi';
       const subTabs = [
-        { id: 'latihan', label: 'AyoLatihan Mandiri', desc: 'Kustomisasi latihan terfokus' },
-        { id: 'simulasi', label: 'AyoSimulasi Mandiri', desc: 'Atmosfer ujian CAT BKN' },
+        { id: 'simulasi', label: 'AyoSimulasi', desc: 'Otomatis TWK•TIU•TKP + Level Soal' },
+        { id: 'ayocoba', label: 'AyoCoba', desc: 'Kustomisasi bebas sesuka hati' },
         { id: 'evaluasi', label: 'AyoEvaluasi', desc: 'Arsip pembahasan & analisa soal' }
       ];
+      const subAnim = animateSub ? 'route-enter' : '';
 
       return `
-        <div class="card-surface rounded-3xl p-4 sm:p-5 shadow-md border stagger-1">
+        <div class="card-surface rounded-3xl p-4 sm:p-5 shadow-md border">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h1 class="text-xl sm:text-2xl font-black text-main">Pusat Pembelajaran & Evaluasi SKD</h1>
-              <p class="text-xs text-muted mt-0.5">Kustomisasi paket latihan/simulasi sesuka hati atau evaluasi mendalam soal yang telah dikerjakan.</p>
+              <p class="text-xs text-muted mt-0.5">Pilih mode <b>AyoSimulasi</b>, kustomisasi bebas di <b>AyoCoba</b>, atau bedah hasil di <b>AyoEvaluasi</b>.</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               ${subTabs.map(t => `
-                <button onclick="switchBelajarSubMenu('${t.id}')" class="px-4 py-3 rounded-2xl text-left border transition-all duration-300 ${
+                <button onclick="switchBelajarSubMenu('${t.id}')" class="px-4 py-3 rounded-2xl text-left border transition-all duration-200 ${
                   sub === t.id
-                    ? 'bg-navy-900 text-white border-amber-400 shadow-lg scale-[1.02]'
+                    ? 'bg-navy-900 text-white border-amber-400 shadow-lg'
                     : 'subtle-surface hover-lift'
                 }">
                   <div class="text-xs sm:text-sm font-extrabold ${sub === t.id ? 'text-amber-400' : 'text-main'}">${t.label}</div>
@@ -3718,68 +3861,146 @@ function doPost(e) {
           </div>
         </div>
 
-        <div class="flow-enter space-y-6">
-          ${sub === 'latihan' ? renderCustomMandiriForm('AyoLatihan') :
-            sub === 'simulasi' ? renderCustomMandiriForm('AyoSimulasi') :
+        <div class="space-y-6 ${subAnim}">
+          ${sub === 'simulasi' ? renderAyoSimulasiForm() :
+            sub === 'ayocoba' ? renderAyoCobaForm() :
             renderAyoEvaluasiSubMenu(user)}
 
-          <!-- Konsultasi AI Mentor Terintegrasi di AyoBelajar -->
           ${renderAiMentorCard('belajar-mentor-input')}
         </div>
       `;
     }
 
-    function renderCustomMandiriForm(belajarMode) {
-      const isSim = belajarMode === 'AyoSimulasi';
-      const prefix = isSim ? 'sim' : 'lat';
+    function renderAyoSimulasiForm() {
       const bankStats = analyzeQuestionBank();
-
       return `
         <div class="card-surface rounded-3xl p-6 sm:p-8 shadow-md border space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/60 dark:border-slate-700/60">
             <div>
-              <span class="px-3 py-1 rounded-full text-[11px] font-black ${
-                isSim
-                  ? 'bg-purple-500/15 text-purple-600 dark:text-purple-300'
-                  : 'bg-sky-500/15 text-sky-600 dark:text-sky-300'
-              }">
-                ${isSim ? 'MODE UJIAN CAT TERACAK & TIMER KETAT' : 'MODE LATIHAN KUSTOM FLEKSIBEL'}
+              <span class="px-3 py-1 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-300 text-[11px] font-black">
+                OTOMATIS CAMPURAN PROPORSIONAL TWK • TIU • TKP
               </span>
-              <h2 class="text-xl font-black text-main mt-2">${belajarMode} Mandiri</h2>
+              <h2 class="text-xl font-black text-main mt-2">AyoSimulasi Mandiri</h2>
               <p class="text-xs text-muted mt-0.5">
-                Atur waktu, jumlah soal (1–110), kategori subtes, serta sumber soal (Bank Soal/PDF, Variasi AI dari Bank Soal, Soal Baru AI Mandiri, atau Campuran Ketiganya).
+                Komposisi soal otomatis terbagi proporsional mencakup <b>TWK, TIU, dan TKP</b> layaknya ujian CAT BKN sesungguhnya. Anda bebas mengatur <b>Tingkat Kesulitan Soal</b>, <b>Sumber Soal</b>, jumlah soal, dan waktu pengerjaan.
               </p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="applyMandiriPreset('${prefix}', 15, 15, 'ALL')" class="px-3 py-2 rounded-xl pill-surface text-xs font-bold hover:opacity-80">
-                Kilat (15 Soal / 15 Mnt)
+              <button type="button" onclick="applySimulasiPreset(15, 15, 'ALL')" class="px-3 py-2 rounded-xl pill-surface text-xs font-bold hover:opacity-80">
+                Simulasi Kilat (15 Soal / 15 Mnt)
               </button>
-              <button type="button" onclick="applyMandiriPreset('${prefix}', 50, 45, 'ALL')" class="px-3 py-2 rounded-xl pill-surface text-xs font-bold hover:opacity-80">
-                Menengah (50 Soal / 45 Mnt)
+              <button type="button" onclick="applySimulasiPreset(50, 45, 'HOTS')" class="px-3 py-2 rounded-xl pill-surface text-xs font-bold hover:opacity-80">
+                Menengah HOTS (50 Soal / 45 Mnt)
               </button>
-              <button type="button" onclick="applyBknFullPreset('${prefix}')" class="px-3 py-2 rounded-xl bg-amber-400 text-navy-950 text-xs font-extrabold shadow-sm hover:bg-amber-500">
-                Standar BKN (110 Soal / 100 Mnt)
+              <button type="button" onclick="applySimulasiPreset(110, 100, 'ALL')" class="px-3 py-2 rounded-xl bg-amber-400 text-navy-950 text-xs font-extrabold shadow-sm hover:bg-amber-500">
+                Full CAT BKN (110 Soal / 100 Mnt)
               </button>
             </div>
           </div>
 
-          <form onsubmit="handleStartAyoBelajarMandiri(event, '${belajarMode}')" class="space-y-5">
+          <form onsubmit="handleStartAyoBelajarMandiri(event, 'AyoSimulasi')" class="space-y-5">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div class="lg:col-span-2">
-                <label class="block text-xs font-bold text-body mb-1.5">1. Sumber & Jenis Soal</label>
-                <select id="${prefix}-source" class="w-full px-4 py-3 rounded-2xl border input-surface text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
-                  <option value="HYBRID_ALL">Campuran Ketiganya (Bank Soal + Variasi AI + Soal Baru AI)</option>
-                  <option value="AI_DIRECT">Soal Baru Dibuat AI Secara Mandiri & Otomatis</option>
-                  <option value="AI_VARIATION">Soal Variasi Baru Hasil Analisa Bank Soal oleh AI</option>
-                  <option value="BANK_ONLY">Bank Soal yang Sudah Ada / Diupload PDF (${bankStats.total} Soal)</option>
+              <div>
+                <label class="block text-xs font-bold text-body mb-1.5">1. Komposisi Subtes (Otomatis)</label>
+                <div class="w-full px-4 py-3 rounded-2xl border subtle-surface text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-300">
+                  ✔ Campuran TWK + TIU + TKP
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-body mb-1.5">2. Tingkat Kesulitan Soal</label>
+                <select id="sim-difficulty" class="w-full px-4 py-3 rounded-2xl border input-surface text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <option value="ALL">Semua Tingkat (Campuran Adaptif)</option>
+                  <option value="Mudah">Tingkat Mudah (Penguatan Dasar)</option>
+                  <option value="Sedang">Tingkat Sedang (Standar CAT BKN)</option>
+                  <option value="HOTS">Tingkat HOTS (Penalaran Tinggi)</option>
                 </select>
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-body mb-1.5">2. Kategori Subtes Soal</label>
-                <select id="${prefix}-category" onchange="toggleCustomSplitFields('${prefix}')" class="w-full px-4 py-3 rounded-2xl border input-surface text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <label class="block text-xs font-bold text-body mb-1.5">3. Jenis / Sumber Soal</label>
+                <select id="sim-source" class="w-full px-4 py-3 rounded-2xl border input-surface text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <option value="HYBRID_ALL">Campuran Ketiganya (Bank + Variasi + AI)</option>
+                  <option value="AI_DIRECT">Soal Baru Dibuat AI Mandiri</option>
+                  <option value="AI_VARIATION">Variasi Baru Analisa Bank Soal (AI)</option>
+                  <option value="BANK_ONLY">Bank Soal / PDF Terdaftar (${bankStats.total} Soal)</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-bold text-body mb-1.5">4. Total Soal</label>
+                  <input id="sim-count" type="number" min="1" max="110" value="30" required class="w-full px-3 py-3 rounded-2xl border input-surface text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-body mb-1.5">5. Menit</label>
+                  <input id="sim-dur" type="number" min="1" max="180" value="30" required class="w-full px-3 py-3 rounded-2xl border input-surface text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-body mb-1.5">6. Fokus Topik Spesifik (Opsional)</label>
+              <input id="sim-topic" type="text" placeholder="Kosongkan untuk mencakup seluruh kisi-kisi SKD, atau tulis topik tertentu..." class="w-full px-4 py-3 rounded-2xl border input-surface text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+
+            ${AppState.aiLoading ? `
+              <div class="p-4 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-xs font-bold text-amber-600 dark:text-amber-300 animate-pulse">
+                <span id="sim-progress-label">${escapeHtml(AppState.aiProgressLabel || 'Menyusun paket AyoSimulasi Anda...')}</span>
+              </div>
+            ` : ''}
+
+            <button type="submit" ${AppState.aiLoading ? 'disabled' : ''} class="w-full py-4 rounded-2xl bg-gradient-to-r from-navy-900 to-navy-700 hover:from-navy-800 hover:to-navy-600 disabled:opacity-60 text-white font-extrabold text-sm shadow-xl transition active:scale-[0.99]">
+              ${AppState.aiLoading ? 'Sedang Menyiapkan Lembar Ujian...' : 'Mulai AyoSimulasi Sekarang →'}
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    window.applySimulasiPreset = function(count, dur, diff) {
+      const cEl = document.getElementById('sim-count');
+      const dEl = document.getElementById('sim-dur');
+      const diffEl = document.getElementById('sim-difficulty');
+      if (cEl) cEl.value = count;
+      if (dEl) dEl.value = dur;
+      if (diffEl) diffEl.value = diff;
+    };
+
+    function renderAyoCobaForm() {
+      const bankStats = analyzeQuestionBank();
+      return `
+        <div class="card-surface rounded-3xl p-6 sm:p-8 shadow-md border space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/60 dark:border-slate-700/60">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[11px] font-black">
+                KUSTOMISASI PENUH SESUKA HATI
+              </span>
+              <h2 class="text-xl font-black text-main mt-2">AyoCoba Mandiri</h2>
+              <p class="text-xs text-muted mt-0.5">
+                Rancang sesi latihan sesuai kebutuhanmu: pilih subtes tertentu saja (TWK / TIU / TKP), atur manual jumlah tiap subtes, tentukan tingkat kesulitan soal, fokus topik, hingga durasi waktu!
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="applyAyoCobaPreset('TWK', 15, 15, 'ALL')" class="px-3 py-2 rounded-xl pill-surface text-xs font-bold hover:opacity-80">
+                Fokus TWK (15 Soal)
+              </button>
+              <button type="button" onclick="applyAyoCobaPreset('TIU', 15, 20, 'ALL')" class="px-3 py-2 rounded-xl pill-surface text-xs font-bold hover:opacity-80">
+                Fokus TIU (15 Soal)
+              </button>
+              <button type="button" onclick="applyAyoCobaPreset('TKP', 15, 15, 'ALL')" class="px-3 py-2 rounded-xl pill-surface text-xs font-bold hover:opacity-80">
+                Fokus TKP (15 Soal)
+              </button>
+            </div>
+          </div>
+
+          <form onsubmit="handleStartAyoBelajarMandiri(event, 'AyoCoba')" class="space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-body mb-1.5">1. Kategori Subtes Soal</label>
+                <select id="coba-category" onchange="toggleCustomSplitFields('coba')" class="w-full px-4 py-3 rounded-2xl border input-surface text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
                   <option value="ALL">Campuran Proporsional (TWK, TIU, TKP)</option>
-                  <option value="CUSTOM_SPLIT">Atur Manual Jumlah per Subtes</option>
+                  <option value="CUSTOM_SPLIT">Atur Manual Jumlah TWK, TIU, TKP</option>
                   <option value="TWK">Khusus TWK (Wawasan Kebangsaan)</option>
                   <option value="TIU">Khusus TIU (Inteligensi Umum)</option>
                   <option value="TKP">Khusus TKP (Karakteristik Pribadi)</option>
@@ -3787,46 +4008,66 @@ function doPost(e) {
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-body mb-1.5">3. Waktu Pengerjaan (Menit)</label>
-                <input id="${prefix}-dur" type="number" min="1" max="180" value="${isSim ? 100 : 25}" required class="w-full px-4 py-3 rounded-2xl border input-surface text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+                <label class="block text-xs font-bold text-body mb-1.5">2. Tingkat Kesulitan Soal</label>
+                <select id="coba-difficulty" class="w-full px-4 py-3 rounded-2xl border input-surface text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <option value="ALL">Semua Tingkat (Campuran)</option>
+                  <option value="Mudah">Mudah (Dasar Konsep)</option>
+                  <option value="Sedang">Sedang (Standar BKN)</option>
+                  <option value="HOTS">HOTS (Penalaran Tinggi)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-body mb-1.5">3. Sumber & Jenis Soal</label>
+                <select id="coba-source" class="w-full px-4 py-3 rounded-2xl border input-surface text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                  <option value="HYBRID_ALL">Campuran Ketiganya (Bank + Variasi + AI)</option>
+                  <option value="AI_DIRECT">Soal Baru Dibuat AI Mandiri</option>
+                  <option value="AI_VARIATION">Variasi Baru Analisa Bank Soal (AI)</option>
+                  <option value="BANK_ONLY">Bank Soal / PDF Terdaftar (${bankStats.total} Soal)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-body mb-1.5">4. Waktu Pengerjaan (Menit)</label>
+                <input id="coba-dur" type="number" min="1" max="180" value="20" required class="w-full px-4 py-3 rounded-2xl border input-surface text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-amber-400" />
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-              <div id="${prefix}-single-count-wrap" class="md:col-span-4">
-                <label class="block text-xs font-bold text-body mb-1.5">4. Total Jumlah Soal (1–110)</label>
-                <input id="${prefix}-count" type="number" min="1" max="110" value="${isSim ? 110 : 20}" class="w-full px-4 py-3 rounded-2xl border input-surface text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              <div id="coba-single-count-wrap" class="md:col-span-4">
+                <label class="block text-xs font-bold text-body mb-1.5">5. Total Jumlah Soal (1–110)</label>
+                <input id="coba-count" type="number" min="1" max="110" value="15" class="w-full px-4 py-3 rounded-2xl border input-surface text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-amber-400" />
               </div>
 
-              <div id="${prefix}-split-count-wrap" class="hidden md:col-span-6 grid grid-cols-3 gap-2">
+              <div id="coba-split-count-wrap" class="hidden md:col-span-6 grid grid-cols-3 gap-2">
                 <div>
                   <label class="block text-[11px] font-bold text-body mb-1">Jumlah TWK</label>
-                  <input id="${prefix}-twk" type="number" min="0" max="110" value="30" class="w-full px-3 py-3 rounded-2xl border input-surface text-sm font-extrabold" />
+                  <input id="coba-twk" type="number" min="0" max="110" value="5" class="w-full px-3 py-3 rounded-2xl border input-surface text-sm font-extrabold" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-body mb-1">Jumlah TIU</label>
-                  <input id="${prefix}-tiu" type="number" min="0" max="110" value="35" class="w-full px-3 py-3 rounded-2xl border input-surface text-sm font-extrabold" />
+                  <input id="coba-tiu" type="number" min="0" max="110" value="5" class="w-full px-3 py-3 rounded-2xl border input-surface text-sm font-extrabold" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-body mb-1">Jumlah TKP</label>
-                  <input id="${prefix}-tkp" type="number" min="0" max="110" value="45" class="w-full px-3 py-3 rounded-2xl border input-surface text-sm font-extrabold" />
+                  <input id="coba-tkp" type="number" min="0" max="110" value="5" class="w-full px-3 py-3 rounded-2xl border input-surface text-sm font-extrabold" />
                 </div>
               </div>
 
-              <div class="md:col-span-8" id="${prefix}-topic-wrap">
-                <label class="block text-xs font-bold text-body mb-1.5">5. Fokus Topik Spesifik (Opsional)</label>
-                <input id="${prefix}-topic" type="text" placeholder="Kosongkan untuk semua topik, atau tulis misal: Integritas, Silogisme, Deret Angka, Pelayanan Publik..." class="w-full px-4 py-3 rounded-2xl border input-surface text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              <div class="md:col-span-8" id="coba-topic-wrap">
+                <label class="block text-xs font-bold text-body mb-1.5">6. Fokus Topik Spesifik (Opsional)</label>
+                <input id="coba-topic" type="text" placeholder="Contoh: Integritas, Silogisme, Deret Angka, Pecahan, Pelayanan Publik..." class="w-full px-4 py-3 rounded-2xl border input-surface text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
               </div>
             </div>
 
             ${AppState.aiLoading ? `
               <div class="p-4 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-xs font-bold text-amber-600 dark:text-amber-300 animate-pulse">
-                <span id="${prefix}-progress-label">${escapeHtml(AppState.aiProgressLabel || 'Menyusun paket soal HOTS Anda...')}</span>
+                <span id="coba-progress-label">${escapeHtml(AppState.aiProgressLabel || 'Menyusun paket AyoCoba kustom Anda...')}</span>
               </div>
             ` : ''}
 
-            <button type="submit" ${AppState.aiLoading ? 'disabled' : ''} class="w-full py-4 rounded-2xl bg-gradient-to-r from-navy-900 to-navy-700 hover:from-navy-800 hover:to-navy-600 disabled:opacity-60 text-white font-extrabold text-sm shadow-xl transition active:scale-[0.99]">
-              ${AppState.aiLoading ? 'Sedang Meracik Soal HOTS...' : `Mulai ${belajarMode} Mandiri Sekarang →`}
+            <button type="submit" ${AppState.aiLoading ? 'disabled' : ''} class="w-full py-4 rounded-2xl bg-amber-400 hover:bg-amber-500 disabled:opacity-60 text-navy-950 font-extrabold text-sm shadow-xl transition active:scale-[0.99]">
+              ${AppState.aiLoading ? 'Sedang Menyiapkan Lembar Ujian...' : 'Mulai AyoCoba Mandiri Sekarang →'}
             </button>
           </form>
         </div>
@@ -3849,26 +4090,19 @@ function doPost(e) {
       }
     };
 
-    window.applyMandiriPreset = function(prefix, count, dur, cat) {
-      const catEl = document.getElementById(`${prefix}-category`);
-      if (catEl) { catEl.value = cat; toggleCustomSplitFields(prefix); }
-      const cEl = document.getElementById(`${prefix}-count`);
-      const dEl = document.getElementById(`${prefix}-dur`);
+    window.applyAyoCobaPreset = function(cat, count, dur, diff) {
+      const catEl = document.getElementById('coba-category');
+      if (catEl) { catEl.value = cat; toggleCustomSplitFields('coba'); }
+      const cEl = document.getElementById('coba-count');
+      const dEl = document.getElementById('coba-dur');
+      const diffEl = document.getElementById('coba-difficulty');
       if (cEl) cEl.value = count;
       if (dEl) dEl.value = dur;
-    };
-
-    window.applyBknFullPreset = function(prefix) {
-      const catEl = document.getElementById(`${prefix}-category`);
-      if (catEl) { catEl.value = 'CUSTOM_SPLIT'; toggleCustomSplitFields(prefix); }
-      document.getElementById(`${prefix}-twk`).value = 30;
-      document.getElementById(`${prefix}-tiu`).value = 35;
-      document.getElementById(`${prefix}-tkp`).value = 45;
-      document.getElementById(`${prefix}-dur`).value = 100;
+      if (diffEl) diffEl.value = diff;
     };
 
     // --- SUB-MENU 2C: AYOEVALUASI ---
-    function renderAyoEvaluasiSubMenu(user) {
+    function getFilteredEvaluasiItems(user) {
       const allHistory = (AppState.questionHistory || []).filter(
         h => h.userId === user.id || h.userEmail === user.email
       );
@@ -3876,13 +4110,13 @@ function doPost(e) {
       const kw = (AppState.evalKeyword || '').trim().toLowerCase();
       const dateF = (AppState.evalDateFilter || '').trim();
       const subF = AppState.evalSubtestFilter || 'ALL';
+      const diffF = AppState.evalDifficultyFilter || 'ALL';
       const statF = AppState.evalStatusFilter || 'ALL';
-
-      const availableDates = [...new Set(allHistory.map(h => h.dateIso).filter(Boolean))].sort().reverse();
 
       const filtered = allHistory.filter(item => {
         const q = item.question || {};
         if (subF !== 'ALL' && q.subtest !== subF) return false;
+        if (diffF !== 'ALL' && (q.difficulty || 'Sedang').toLowerCase() !== diffF.toLowerCase()) return false;
         if (dateF && item.dateIso !== dateF) return false;
         if (statF === 'CORRECT' && !item.isCorrect) return false;
         if (statF === 'WRONG' && item.isCorrect) return false;
@@ -3893,7 +4127,132 @@ function doPost(e) {
         return true;
       });
 
+      return { allHistory, filtered };
+    }
+
+    function renderAyoEvaluasiResultsList(allHistory, filtered) {
       const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      if (allHistory.length === 0) {
+        return `
+          <div class="card-surface rounded-3xl p-10 text-center border border-dashed">
+            <div class="text-base font-extrabold text-main">Belum Ada Riwayat Soal di AyoEvaluasi</div>
+            <p class="text-xs text-muted mt-1 max-w-md mx-auto">Setiap soal yang Anda kerjakan pada sesi Admin maupun AyoSimulasi / AyoCoba Mandiri akan otomatis tersimpan di sini lengkap dengan analisis pembahasannya.</p>
+          </div>
+        `;
+      }
+
+      if (filtered.length === 0) {
+        return `
+          <div class="card-surface rounded-3xl p-8 text-center border">
+            <div class="text-sm font-bold text-main">Tidak ada soal yang cocok dengan filter pencarian Anda</div>
+            <button onclick="resetEvaluasiFilters()" class="mt-3 px-4 py-2 rounded-xl bg-amber-400 text-navy-950 text-xs font-extrabold">
+              Reset Semua Filter
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-4">
+          ${filtered.slice(0, 40).map((it, idx) => {
+            const q = it.question || {};
+            const userChoice = it.userAns !== undefined && q.options?.[it.userAns]
+              ? `${letters[it.userAns]}. ${q.options[it.userAns]}`
+              : 'Tidak dijawab';
+            const bestIdx = q.subtest === 'TKP' && Array.isArray(q.weights) ? q.weights.indexOf(5) : (q.correctIndex || 0);
+            const keyChoice = q.options?.[bestIdx] ? `${letters[bestIdx]}. ${q.options[bestIdx]}` : '-';
+            const boxId = `eval-ai-box-${idx}`;
+
+            return `
+              <div class="card-surface rounded-3xl p-6 shadow-sm border-2 ${
+                it.isCorrect ? 'border-emerald-500/40' : 'border-rose-500/40'
+              }">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/60 dark:border-slate-700/60">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-3 py-1 rounded-xl text-xs font-black ${
+                      it.isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
+                    }">
+                      ${it.isCorrect ? 'BENAR / POIN 5' : 'PERLU EVALUASI'} (+${it.earned} Poin)
+                    </span>
+                    <span class="px-3 py-1 rounded-xl pill-surface text-xs font-extrabold">
+                      ${escapeHtml(q.subtest)} • ${escapeHtml(q.topic || 'Umum')}
+                    </span>
+                    ${q.difficulty ? `
+                      <span class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[11px] font-bold">
+                        Level ${escapeHtml(q.difficulty)}
+                      </span>
+                    ` : ''}
+                  </div>
+                  <span class="text-[11px] font-semibold text-muted">
+                    ${escapeHtml(it.sessionTitle)} • ${escapeHtml(it.completedAt)}
+                  </span>
+                </div>
+
+                <div class="mt-4 text-sm text-main font-medium leading-relaxed">
+                  ${formatMathText(q.text)}
+                </div>
+
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <div class="p-3.5 rounded-2xl subtle-surface border">
+                    <span class="font-bold text-muted block mb-1">Jawaban Anda:</span>
+                    <span class="font-bold ${it.isCorrect ? 'text-emerald-500' : 'text-rose-500'}">${formatMathText(userChoice)}</span>
+                  </div>
+                  <div class="p-3.5 rounded-2xl subtle-surface border border-emerald-500/40">
+                    <span class="font-bold text-muted block mb-1">${q.subtest === 'TKP' ? 'Opsi Bobot Tertinggi (5):' : 'Kunci Jawaban Tepat:'}</span>
+                    <span class="font-bold text-emerald-500">${formatMathText(keyChoice)}</span>
+                  </div>
+                </div>
+
+                <div class="mt-3.5 p-4 rounded-2xl subtle-surface border text-xs text-body leading-relaxed">
+                  <div class="font-extrabold text-amber-500 mb-1">Analisis & Penjelasan Mendetail:</div>
+                  <div>${formatMathText(q.explanation || '')}</div>
+                </div>
+
+                <div class="mt-3">
+                  <button onclick='handleDeepExplainQuestion(${JSON.stringify(boxId)}, ${JSON.stringify(q.subtest || "")}, ${JSON.stringify(q.topic || "")}, ${JSON.stringify(q.text || "")}, ${JSON.stringify(q.explanation || "")}, ${JSON.stringify(userChoice)}, ${JSON.stringify(keyChoice)})' class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-xs font-bold transition">
+                    Perdalam Analisa & Trik Cepat Bersama AI Tutor
+                  </button>
+                  <div id="${boxId}"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    window.updateEvaluasiLive = function() {
+      if (!AppState.currentUser) return;
+      savePersistentState();
+      const { allHistory, filtered } = getFilteredEvaluasiItems(AppState.currentUser);
+      const countBadge = document.getElementById('eval-count-badge');
+      if (countBadge) {
+        countBadge.textContent = `Menampilkan ${filtered.length} dari ${allHistory.length} Riwayat Soal`;
+      }
+      const listContainer = document.getElementById('eval-results-container');
+      if (listContainer) {
+        listContainer.innerHTML = renderAyoEvaluasiResultsList(allHistory, filtered);
+      }
+    };
+
+    window.resetEvaluasiFilters = function() {
+      AppState.evalKeyword = '';
+      AppState.evalDateFilter = '';
+      AppState.evalSubtestFilter = 'ALL';
+      AppState.evalDifficultyFilter = 'ALL';
+      AppState.evalStatusFilter = 'ALL';
+      savePersistentState();
+      render(false);
+    };
+
+    function renderAyoEvaluasiSubMenu(user) {
+      const { allHistory, filtered } = getFilteredEvaluasiItems(user);
+      const dateF = (AppState.evalDateFilter || '').trim();
+      const subF = AppState.evalSubtestFilter || 'ALL';
+      const diffF = AppState.evalDifficultyFilter || 'ALL';
+      const statF = AppState.evalStatusFilter || 'ALL';
+      const availableDates = [...new Set(allHistory.map(h => h.dateIso).filter(Boolean))].sort().reverse();
 
       return `
         <div class="space-y-6">
@@ -3901,30 +4260,30 @@ function doPost(e) {
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <h2 class="text-lg font-extrabold text-main">AyoEvaluasi — Arsip & Analisa Butir Soal Dikerjakan</h2>
-                <p class="text-xs text-muted">Cari kembali soal yang pernah Anda kerjakan berdasarkan kata kunci, tanggal pengerjaan, atau jenis subtes untuk mempelajari pembahasannya secara mendetail.</p>
+                <p class="text-xs text-muted">Cari kembali soal yang pernah Anda kerjakan berdasarkan kata kunci, tanggal pengerjaan, jenis subtes, atau tingkat kesulitan.</p>
               </div>
-              <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 text-xs font-extrabold">
+              <span id="eval-count-badge" class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 text-xs font-extrabold">
                 Menampilkan ${filtered.length} dari ${allHistory.length} Riwayat Soal
               </span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-              <div class="lg:col-span-5">
-                <label class="block text-[11px] font-bold text-body mb-1">Kata Kunci dalam Soal / Topik / Pembahasan</label>
-                <input type="text" value="${escapeHtml(AppState.evalKeyword || '')}" oninput="AppState.evalKeyword=this.value; savePersistentState(); render();" placeholder="Ketik kata kunci, misal: Pancasila, silogisme, gratifikasi..." class="w-full px-3.5 py-2.5 rounded-2xl border input-surface text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+              <div class="lg:col-span-4">
+                <label class="block text-[11px] font-bold text-body mb-1">Kata Kunci Soal / Topik / Pembahasan</label>
+                <input type="text" value="${escapeHtml(AppState.evalKeyword || '')}" oninput="AppState.evalKeyword=this.value; updateEvaluasiLive();" placeholder="Ketik kata kunci..." class="w-full px-3.5 py-2.5 rounded-2xl border input-surface text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
               </div>
 
-              <div class="lg:col-span-3">
-                <label class="block text-[11px] font-bold text-body mb-1">Filter Tanggal Pengerjaan</label>
-                <select onchange="AppState.evalDateFilter=this.value; savePersistentState(); render();" class="w-full px-3.5 py-2.5 rounded-2xl border input-surface text-xs sm:text-sm font-semibold">
-                  <option value="">Semua Tanggal (${availableDates.length})</option>
+              <div class="lg:col-span-2">
+                <label class="block text-[11px] font-bold text-body mb-1">Tanggal</label>
+                <select onchange="AppState.evalDateFilter=this.value; updateEvaluasiLive();" class="w-full px-3 py-2.5 rounded-2xl border input-surface text-xs sm:text-sm font-semibold">
+                  <option value="">Semua (${availableDates.length})</option>
                   ${availableDates.map(d => `<option value="${d}" ${dateF === d ? 'selected' : ''}>${d}</option>`).join('')}
                 </select>
               </div>
 
               <div class="lg:col-span-2">
-                <label class="block text-[11px] font-bold text-body mb-1">Jenis Soal</label>
-                <select onchange="AppState.evalSubtestFilter=this.value; savePersistentState(); render();" class="w-full px-3.5 py-2.5 rounded-2xl border input-surface text-xs sm:text-sm font-semibold">
+                <label class="block text-[11px] font-bold text-body mb-1">Jenis Subtes</label>
+                <select onchange="AppState.evalSubtestFilter=this.value; updateEvaluasiLive();" class="w-full px-3 py-2.5 rounded-2xl border input-surface text-xs sm:text-sm font-semibold">
                   <option value="ALL" ${subF === 'ALL' ? 'selected' : ''}>Semua Subtes</option>
                   <option value="TWK" ${subF === 'TWK' ? 'selected' : ''}>TWK</option>
                   <option value="TIU" ${subF === 'TIU' ? 'selected' : ''}>TIU</option>
@@ -3933,8 +4292,18 @@ function doPost(e) {
               </div>
 
               <div class="lg:col-span-2">
-                <label class="block text-[11px] font-bold text-body mb-1">Status Jawaban</label>
-                <select onchange="AppState.evalStatusFilter=this.value; savePersistentState(); render();" class="w-full px-3.5 py-2.5 rounded-2xl border input-surface text-xs sm:text-sm font-semibold">
+                <label class="block text-[11px] font-bold text-body mb-1">Tingkat Soal</label>
+                <select onchange="AppState.evalDifficultyFilter=this.value; updateEvaluasiLive();" class="w-full px-3 py-2.5 rounded-2xl border input-surface text-xs sm:text-sm font-semibold">
+                  <option value="ALL" ${diffF === 'ALL' ? 'selected' : ''}>Semua Level</option>
+                  <option value="Mudah" ${diffF === 'Mudah' ? 'selected' : ''}>Mudah</option>
+                  <option value="Sedang" ${diffF === 'Sedang' ? 'selected' : ''}>Sedang</option>
+                  <option value="HOTS" ${diffF === 'HOTS' ? 'selected' : ''}>HOTS</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-[11px] font-bold text-body mb-1">Status</label>
+                <select onchange="AppState.evalStatusFilter=this.value; updateEvaluasiLive();" class="w-full px-3 py-2.5 rounded-2xl border input-surface text-xs sm:text-sm font-semibold">
                   <option value="ALL" ${statF === 'ALL' ? 'selected' : ''}>Semua Hasil</option>
                   <option value="CORRECT" ${statF === 'CORRECT' ? 'selected' : ''}>Benar / Poin 5</option>
                   <option value="WRONG" ${statF === 'WRONG' ? 'selected' : ''}>Salah / Poin &lt; 5</option>
@@ -3943,80 +4312,9 @@ function doPost(e) {
             </div>
           </div>
 
-          ${allHistory.length === 0 ? `
-            <div class="card-surface rounded-3xl p-10 text-center border border-dashed">
-              <div class="text-base font-extrabold text-main">Belum Ada Riwayat Soal di AyoEvaluasi</div>
-              <p class="text-xs text-muted mt-1 max-w-md mx-auto">Setiap soal yang Anda kerjakan pada sesi Admin maupun AyoLatihan / AyoSimulasi Mandiri akan otomatis tersimpan di sini lengkap dengan analisis pembahasannya.</p>
-            </div>
-          ` : filtered.length === 0 ? `
-            <div class="card-surface rounded-3xl p-8 text-center border">
-              <div class="text-sm font-bold text-main">Tidak ada soal yang cocok dengan filter pencarian Anda</div>
-              <button onclick="AppState.evalKeyword=''; AppState.evalDateFilter=''; AppState.evalSubtestFilter='ALL'; AppState.evalStatusFilter='ALL'; render();" class="mt-3 px-4 py-2 rounded-xl bg-amber-400 text-navy-950 text-xs font-extrabold">
-                Reset Semua Filter
-              </button>
-            </div>
-          ` : `
-            <div class="space-y-4">
-              ${filtered.slice(0, 40).map((it, idx) => {
-                const q = it.question || {};
-                const userChoice = it.userAns !== undefined && q.options?.[it.userAns]
-                  ? `${letters[it.userAns]}. ${q.options[it.userAns]}`
-                  : 'Tidak dijawab';
-                const bestIdx = q.subtest === 'TKP' && Array.isArray(q.weights) ? q.weights.indexOf(5) : (q.correctIndex || 0);
-                const keyChoice = q.options?.[bestIdx] ? `${letters[bestIdx]}. ${q.options[bestIdx]}` : '-';
-                const boxId = `eval-ai-box-${idx}`;
-
-                return `
-                  <div class="card-surface rounded-3xl p-6 shadow-sm border-2 ${
-                    it.isCorrect ? 'border-emerald-500/40' : 'border-rose-500/40'
-                  }">
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200/60 dark:border-slate-700/60">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <span class="px-3 py-1 rounded-xl text-xs font-black ${
-                          it.isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
-                        }">
-                          ${it.isCorrect ? 'BENAR / POIN 5' : 'PERLU EVALUASI'} (+${it.earned} Poin)
-                        </span>
-                        <span class="px-3 py-1 rounded-xl pill-surface text-xs font-extrabold">
-                          ${escapeHtml(q.subtest)} • ${escapeHtml(q.topic || 'Umum')}
-                        </span>
-                      </div>
-                      <span class="text-[11px] font-semibold text-muted">
-                        ${escapeHtml(it.sessionTitle)} • ${escapeHtml(it.completedAt)}
-                      </span>
-                    </div>
-
-                    <div class="mt-4 text-sm text-main font-medium leading-relaxed">
-                      ${formatMathText(q.text)}
-                    </div>
-
-                    <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                      <div class="p-3.5 rounded-2xl subtle-surface border">
-                        <span class="font-bold text-muted block mb-1">Jawaban Anda:</span>
-                        <span class="font-bold ${it.isCorrect ? 'text-emerald-500' : 'text-rose-500'}">${formatMathText(userChoice)}</span>
-                      </div>
-                      <div class="p-3.5 rounded-2xl subtle-surface border border-emerald-500/40">
-                        <span class="font-bold text-muted block mb-1">${q.subtest === 'TKP' ? 'Opsi Bobot Tertinggi (5):' : 'Kunci Jawaban Tepat:'}</span>
-                        <span class="font-bold text-emerald-500">${formatMathText(keyChoice)}</span>
-                      </div>
-                    </div>
-
-                    <div class="mt-3.5 p-4 rounded-2xl subtle-surface border text-xs text-body leading-relaxed">
-                      <div class="font-extrabold text-amber-500 mb-1">Analisis & Penjelasan Mendetail:</div>
-                      <div>${formatMathText(q.explanation || '')}</div>
-                    </div>
-
-                    <div class="mt-3">
-                      <button onclick='handleDeepExplainQuestion(${JSON.stringify(boxId)}, ${JSON.stringify(q.subtest || "")}, ${JSON.stringify(q.topic || "")}, ${JSON.stringify(q.text || "")}, ${JSON.stringify(q.explanation || "")}, ${JSON.stringify(userChoice)}, ${JSON.stringify(keyChoice)})' class="px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-white text-xs font-bold transition">
-                        Perdalam Analisa & Trik Cepat Bersama AI Tutor
-                      </button>
-                      <div id="${boxId}"></div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          `}
+          <div id="eval-results-container">
+            ${renderAyoEvaluasiResultsList(allHistory, filtered)}
+          </div>
         </div>
       `;
     }
@@ -4089,13 +4387,13 @@ function doPost(e) {
 
     function buildLocalProfileRecommendation(stats) {
       if (stats.totalSessions === 0) {
-        return '1. Mulai dengan 1 paket AyoLatihan Mandiri (15–30 soal) untuk memetakan skor awal TWK, TIU, dan TKP Anda.\n2. Gunakan fitur AyoEvaluasi setelah selesai untuk membaca pembahasan setiap butir soal.\n3. Lakukan simulasi penuh 110 soal (100 menit) minimal 2 kali seminggu untuk melatih ketahanan fokus.';
+        return '1. Mulai dengan 1 paket AyoCoba Mandiri (15–30 soal) untuk memetakan skor awal TWK, TIU, dan TKP Anda.\n2. Gunakan fitur AyoEvaluasi setelah selesai untuk membaca pembahasan setiap butir soal.\n3. Lakukan AyoSimulasi penuh 110 soal (100 menit) minimal 2 kali seminggu untuk melatih ketahanan fokus.';
       }
       const lines = [];
       if (stats.avgTwk < 65) {
-        lines.push(`• Prioritas TWK (Skor ${stats.avgTwk}/65): Perbanyak latihan studi kasus Pilar Negara, Integritas KPK, dan Bela Negara di AyoLatihan Mandiri khusus TWK.`);
+        lines.push(`• Prioritas TWK (Skor ${stats.avgTwk}/65): Perbanyak latihan studi kasus Pilar Negara, Integritas KPK, dan Bela Negara di AyoCoba Mandiri khusus TWK.`);
       } else {
-        lines.push(`• Pertahankan TWK (Skor ${stats.avgTwk} — Sudah di atas PG 65): Tingkatkan ketelitian pada soal penalaran konstitusi HOTS.`);
+        lines.push(`• Pertahankan TWK (Skor ${stats.avgTwk} — Sudah di atas PG 65): Tingkatkan ketelitian pada soal penalaran konstitusi level HOTS.`);
       }
       if (stats.avgTiu < 80) {
         lines.push(`• Prioritas TIU (Skor ${stats.avgTiu}/80): Latih kecepatan rumus praktis silogisme, deret larik ganda, dan perbandingan berbalik nilai agar waktu tidak habis di hitungan.`);
@@ -4117,11 +4415,7 @@ function doPost(e) {
       if (granularity === 'session') {
         return ordered.slice(-10).map((r, i) => ({
           label: `Sesi ${i + 1}`,
-          subLabel: r.sessionTitle?.slice(0, 18) || '',
           total: r.scores?.total || 0,
-          twk: r.scores?.twk || 0,
-          tiu: r.scores?.tiu || 0,
-          tkp: r.scores?.tkp || 0,
           questions: r.questionCount || 15
         }));
       }
@@ -4138,23 +4432,16 @@ function doPost(e) {
           key = dStr.slice(0, 7);
         }
         if (!groups[key]) {
-          groups[key] = { label: key, count: 0, sumTotal: 0, sumTwk: 0, sumTiu: 0, sumTkp: 0, questions: 0 };
+          groups[key] = { label: key, count: 0, sumTotal: 0, questions: 0 };
         }
         groups[key].count += 1;
         groups[key].sumTotal += (r.scores?.total || 0);
-        groups[key].sumTwk += (r.scores?.twk || 0);
-        groups[key].sumTiu += (r.scores?.tiu || 0);
-        groups[key].sumTkp += (r.scores?.tkp || 0);
         groups[key].questions += (r.questionCount || 15);
       });
 
       return Object.values(groups).slice(-10).map(g => ({
         label: g.label,
-        subLabel: `${g.count} Sesi`,
         total: Math.round(g.sumTotal / g.count),
-        twk: Math.round(g.sumTwk / g.count),
-        tiu: Math.round(g.sumTiu / g.count),
-        tkp: Math.round(g.sumTkp / g.count),
         questions: g.questions
       }));
     }
@@ -4246,8 +4533,7 @@ function doPost(e) {
 
       return `
         <div class="space-y-6">
-          <!-- Bagian 1: Kustomisasi Data Diri Peserta -->
-          <div class="card-surface rounded-3xl p-6 sm:p-8 shadow-md border stagger-1">
+          <div class="card-surface rounded-3xl p-6 sm:p-8 shadow-md border">
             <div class="flex flex-col lg:flex-row gap-6 items-start">
               <div class="flex items-center gap-4 lg:w-1/3">
                 ${renderAvatarBadge(user.avatarId || 'garuda', 'w-16 h-16')}
@@ -4296,8 +4582,7 @@ function doPost(e) {
             </div>
           </div>
 
-          <!-- Bagian 2: Grafik Analisis Lengkap Kemampuan -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 stagger-2">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-7 card-surface rounded-3xl p-6 shadow-md border space-y-5">
               <div>
                 <h3 class="text-lg font-extrabold text-main">Grafik Analisis Penguasaan per Bidang SKD</h3>
@@ -4311,7 +4596,7 @@ function doPost(e) {
                     <span class="text-sky-500">${stats.avgTwk} Poin (${stats.pctTwk}%)</span>
                   </div>
                   <div class="w-full h-3.5 rounded-full pill-surface overflow-hidden">
-                    <div class="h-full rounded-full bg-gradient-to-r from-sky-500 to-blue-600 transition-all duration-700" style="width: ${stats.pctTwk}%"></div>
+                    <div class="h-full rounded-full bg-gradient-to-r from-sky-500 to-blue-600 transition-all duration-500" style="width: ${stats.pctTwk}%"></div>
                   </div>
                 </div>
 
@@ -4321,7 +4606,7 @@ function doPost(e) {
                     <span class="text-amber-500">${stats.avgTiu} Poin (${stats.pctTiu}%)</span>
                   </div>
                   <div class="w-full h-3.5 rounded-full pill-surface overflow-hidden">
-                    <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-700" style="width: ${stats.pctTiu}%"></div>
+                    <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500" style="width: ${stats.pctTiu}%"></div>
                   </div>
                 </div>
 
@@ -4331,7 +4616,7 @@ function doPost(e) {
                     <span class="text-emerald-500">${stats.avgTkp} Poin (${stats.pctTkp}%)</span>
                   </div>
                   <div class="w-full h-3.5 rounded-full pill-surface overflow-hidden">
-                    <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-600 transition-all duration-700" style="width: ${stats.pctTkp}%"></div>
+                    <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-600 transition-all duration-500" style="width: ${stats.pctTkp}%"></div>
                   </div>
                 </div>
               </div>
@@ -4383,8 +4668,7 @@ function doPost(e) {
             </div>
           </div>
 
-          <!-- Bagian 3: Grafik Histori Pengerjaan (Per Sesi / Tanggal / Minggu / Bulan + Volume Soal) -->
-          <div class="card-surface rounded-3xl p-6 shadow-md border stagger-3">
+          <div class="card-surface rounded-3xl p-6 shadow-md border">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
                 <h3 class="text-lg font-extrabold text-main">Grafik Histori Perkembangan Skor & Volume Soal</h3>
@@ -4397,7 +4681,7 @@ function doPost(e) {
                   { id: 'week', label: 'Per Minggu' },
                   { id: 'month', label: 'Per Bulan' }
                 ].map(g => `
-                  <button onclick="AppState.profileChartGranularity='${g.id}'; savePersistentState(); render();" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                  <button onclick="AppState.profileChartGranularity='${g.id}'; savePersistentState(); render(false);" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                     gran === g.id ? 'bg-navy-900 text-amber-400 shadow' : 'text-body hover:opacity-80'
                   }">
                     ${g.label}
@@ -4409,8 +4693,7 @@ function doPost(e) {
             ${renderProfileHistorySvgChart(series)}
           </div>
 
-          <!-- Bagian 4: List Rapor per Sesi Tryout -->
-          <div class="card-surface rounded-3xl p-6 shadow-md border stagger-4">
+          <div class="card-surface rounded-3xl p-6 shadow-md border">
             <h3 class="text-lg font-extrabold text-main mb-1">Daftar Rapor & Analisa Lengkap per Sesi Tryout</h3>
             <p class="text-xs text-muted mb-4">Klik "Buka Analisa Rapor" pada salah satu sesi untuk melihat bedah jawaban setiap nomor soal atau mengunduh Rapor PDF.</p>
 
@@ -4463,10 +4746,10 @@ function doPost(e) {
     // =========================================================================
     // 17. RENDERER LOBBY, LEMBAR UJIAN CAT & RAPOR HASIL
     // =========================================================================
-    function renderUserLobby() {
+    function renderUserLobby(animateRoute = false) {
       const ses = AppState.activeSessionObj;
       return `
-        <div class="min-h-screen bg-navy-950 text-white flex items-center justify-center p-4 flow-enter">
+        <div class="min-h-screen bg-navy-950 text-white flex items-center justify-center p-4 ${animateRoute ? 'route-enter' : ''}">
           <div class="max-w-lg w-full bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-8 text-center shadow-2xl">
             <div class="w-16 h-16 rounded-2xl bg-amber-400 text-navy-950 flex items-center justify-center mx-auto mb-4 mascot-float font-black text-xl">
               CAT
@@ -4482,7 +4765,7 @@ function doPost(e) {
               <button onclick="syncFromCloudGas(true)" class="px-4 py-2.5 rounded-xl bg-amber-400 text-navy-950 text-xs font-extrabold">
                 Cek Status Mulai Sekarang
               </button>
-              <button onclick="AppState.userView='main'; AppState.activeSessionObj=null; savePersistentState(); render();" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">
+              <button onclick="AppState.userView='main'; AppState.activeSessionObj=null; savePersistentState(); render(true);" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold">
                 Keluar Ruang Tunggu
               </button>
             </div>
@@ -4491,7 +4774,7 @@ function doPost(e) {
       `;
     }
 
-    function renderUserExam() {
+    function renderUserExam(animateRoute = false) {
       const questions = AppState.examQuestions;
       const idx = AppState.examCurrentIndex;
       const q = questions[idx];
@@ -4526,12 +4809,13 @@ function doPost(e) {
             </div>
           </header>
 
-          <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 ${AppState.hideNavPanel ? 'lg:grid-cols-1' : 'lg:grid-cols-12'} gap-6 items-start flow-enter">
+          <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 ${AppState.hideNavPanel ? 'lg:grid-cols-1' : 'lg:grid-cols-12'} gap-6 items-start ${animateRoute ? 'route-enter' : ''}">
             <div class="${AppState.hideNavPanel ? 'lg:col-span-1' : 'lg:col-span-8'} card-surface rounded-3xl p-6 sm:p-8 shadow-md border">
               <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/60 dark:border-slate-700/60">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <span class="px-3 py-1 rounded-xl bg-navy-800 text-white text-xs font-extrabold">Soal No. ${idx + 1} / ${questions.length}</span>
                   <span class="px-3 py-1 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 text-xs font-bold">${escapeHtml(q.subtest)} • ${escapeHtml(q.topic || '')}</span>
+                  ${q.difficulty ? `<span class="px-2.5 py-1 rounded-xl pill-surface text-[11px] font-bold">Level ${escapeHtml(q.difficulty)}</span>` : ''}
                 </div>
                 <span class="text-xs font-semibold text-muted">Terjawab: ${answeredCount}/${questions.length}</span>
               </div>
@@ -4544,7 +4828,7 @@ function doPost(e) {
                 ${q.options.map((opt, oIdx) => {
                   const selected = AppState.examAnswers[idx] === oIdx;
                   return `
-                    <button onclick="selectExamOption(${oIdx})" class="w-full text-left p-4 rounded-2xl border-2 transition-all duration-200 flex items-start gap-3.5 ${
+                    <button onclick="selectExamOption(${oIdx})" class="w-full text-left p-4 rounded-2xl border-2 transition-all duration-150 flex items-start gap-3.5 ${
                       selected
                         ? 'border-amber-400 bg-amber-500/10 shadow-sm'
                         : 'border-slate-200 dark:border-slate-700 hover:border-amber-400/60 card-surface'
@@ -4613,11 +4897,11 @@ function doPost(e) {
       `;
     }
 
-    function renderUserReport() {
+    function renderUserReport(animateRoute = false) {
       const r = AppState.lastReport;
       if (!r || !r.reviewItems) {
         AppState.userView = 'main';
-        return renderUserShell();
+        return renderUserShell(animateRoute);
       }
       const letters = ['A', 'B', 'C', 'D', 'E'];
 
@@ -4631,14 +4915,14 @@ function doPost(e) {
                 <button onclick="downloadReportPdf(AppState.lastReport)" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-navy-950 text-xs font-extrabold shadow">
                   Unduh Rapor PDF
                 </button>
-                <button onclick="AppState.userView='main'; AppState.activeSessionObj=null; savePersistentState(); render();" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">
+                <button onclick="AppState.userView='main'; AppState.activeSessionObj=null; savePersistentState(); render(true);" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">
                   Kembali ke Beranda
                 </button>
               </div>
             </div>
           </header>
 
-          <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6 flow-enter">
+          <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6 ${animateRoute ? 'route-enter' : ''}">
             <div class="card-surface rounded-3xl p-6 sm:p-8 shadow-md border">
               <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200/60 dark:border-slate-700/60">
                 <div>
@@ -4755,7 +5039,7 @@ function doPost(e) {
             </div>
             <div class="flex items-center gap-2">
               <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${keysCount > 0 ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'}">
-                ${keysCount > 0 ? `Gemini AI Live (${keysCount} Key Aktif)` : 'Mode Analisa Bank Data'}
+                ${keysCount > 0 ? `Gemini AI Live (${keysCount} Key Aktif)` : 'Mode Cerdas Lokal'}
               </span>
               ${keysCount === 0 ? `
                 <button onclick="openQuickSessionApiKeyModal()" class="px-3 py-1 rounded-xl bg-amber-400 hover:bg-amber-500 text-navy-950 text-[11px] font-extrabold shadow-sm">
@@ -4826,7 +5110,7 @@ function doPost(e) {
         savePersistentState();
         await pushCloudSync('SYNC_QUESTIONS', AppState.questions.filter(q => q.sourcePdf || String(q.id).startsWith('IMP')));
         showToast(`Berhasil mengimpor ${added} soal baru ke Bank Soal!`, 'success');
-        render();
+        render(false);
       } else {
         showToast('Format belum terbaca. Pastikan tiap soal memiliki 1 baris pertanyaan dan 5 baris opsi A–E.', 'warning');
       }
@@ -4844,7 +5128,7 @@ function doPost(e) {
       } else {
         showToast('URL Google Apps Script dikosongkan.', 'info');
       }
-      render();
+      render(false);
     };
 
     window.testGasConnectionDiagnostic = async function() {
@@ -4855,7 +5139,7 @@ function doPost(e) {
       }
       showToast('Menguji koneksi & versi kode Google Apps Script...', 'info');
       try {
-        const res = await fetch(`${url}?action=PULL_STATE&_t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetchWithTimeout(`${url}?action=PULL_STATE&_t=${Date.now()}`, { cache: 'no-store' }, 8000);
         const data = await res.json();
         if (data && data.status === 'ok') {
           AppState.gasConfig.webAppUrl = url;
@@ -4864,7 +5148,7 @@ function doPost(e) {
           savePersistentState();
           await syncFromCloudGas(false);
           showToast(`Koneksi Berhasil! Server GAS aktif (${(data.users || []).length} akun, ${(data.sessions || []).length} sesi).`, 'success');
-          render();
+          render(false);
         } else {
           showToast('URL GAS merespons, tetapi kode Code.gs masih versi lama! Ganti dengan Code.gs terbaru lalu Deploy -> New version.', 'error');
         }
@@ -4903,8 +5187,8 @@ function doPost(e) {
       });
 
       const activeCount = getAvailableGeminiKeys().length;
-      showToast(`Konfigurasi ${activeCount} API Key Gemini disimpan & disinkronkan!`, 'success');
-      render();
+      showToast(`Konfigurasi ${activeCount} API Key Gemini disimpan ke Google Sheets & otomatis aktif di semua perangkat peserta!`, 'success');
+      render(false);
     };
 
     window.testGeminiKeysDiagnostic = async function() {
@@ -4914,7 +5198,7 @@ function doPost(e) {
         return;
       }
       showToast(`Menguji koneksi ${keys.length} API Key ke server Google Gemini...`, 'info');
-      const diag = await callGeminiApi('Jawab singkat 1 kalimat: Tes koneksi AyoCoba berhasil.', false, 0.3, true);
+      const diag = await callGeminiApi('Jawab singkat 1 kalimat: Tes koneksi AyoCoba berhasil.', false, 0.3, true, 14000);
       if (diag && diag.ok) {
         showToast(`Sukses! Gemini AI merespons via model ${diag.model}: "${diag.text.slice(0, 60)}"`, 'success');
       } else {
@@ -4931,7 +5215,7 @@ function doPost(e) {
       showToast(`${label} berhasil disalin ke clipboard!`, 'success');
     };
 
-    function renderAdminDashboard() {
+    function renderAdminDashboard(animateRoute = false) {
       const tabs = [
         { id: 'schedules', label: '1. Jadwal & Token Ujian' },
         { id: 'monitor', label: '2. Pantau Live CAT' },
@@ -4960,7 +5244,7 @@ function doPost(e) {
             </div>
             <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex gap-2 overflow-x-auto">
               ${tabs.map(t => `
-                <button onclick="AppState.adminTab='${t.id}'; savePersistentState(); render();" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+                <button onclick="AppState.adminTab='${t.id}'; savePersistentState(); render(true);" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all duration-200 ${
                   AppState.adminTab === t.id ? 'bg-amber-400 text-navy-950 shadow' : 'bg-white/10 text-white/80 hover:text-white'
                 }">
                   ${t.label}
@@ -4969,7 +5253,7 @@ function doPost(e) {
             </div>
           </header>
 
-          <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flow-enter">
+          <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 ${animateRoute ? 'route-enter' : ''}">
             ${AppState.adminTab === 'schedules' ? renderAdminSchedulesTab() :
               AppState.adminTab === 'monitor' ? renderAdminMonitorTab() :
               AppState.adminTab === 'bank' ? renderAdminBankTab() :
@@ -4997,7 +5281,7 @@ function doPost(e) {
                   <label class="block text-xs font-bold text-body mb-1">Mode Ujian</label>
                   <select id="adm-ses-mode" class="w-full px-3.5 py-2.5 rounded-2xl border input-surface text-sm font-semibold">
                     <option value="AyoSimulasi">AyoSimulasi (Acak)</option>
-                    <option value="AyoLatihan">AyoLatihan (Seragam)</option>
+                    <option value="AyoCoba">AyoCoba (Seragam)</option>
                   </select>
                 </div>
                 <div>
@@ -5095,7 +5379,7 @@ function doPost(e) {
             </div>
             ${session ? `
               <div class="flex items-center gap-3">
-                <select onchange="AppState.selectedMonitorSessionId=this.value; render();" class="px-3.5 py-2 rounded-xl border input-surface text-xs font-bold">
+                <select onchange="AppState.selectedMonitorSessionId=this.value; render(false);" class="px-3.5 py-2 rounded-xl border input-surface text-xs font-bold">
                   ${AppState.sessions.map(s => `<option value="${s.id}" ${s.id === session.id ? 'selected' : ''}>${escapeHtml(s.title)} (${s.token})</option>`).join('')}
                 </select>
                 <div class="px-4 py-2 rounded-xl bg-navy-900 text-amber-400 font-black text-sm">
@@ -5260,14 +5544,14 @@ function doPost(e) {
       const currentKey4 = AppState.aiConfig.backupApiKey4 || '';
       const currentKey5 = AppState.aiConfig.backupApiKey5 || '';
 
-      const snippetConfig = `const DEFAULT_CLOUD_CONFIG = {\n  gasWebAppUrl: '${currentGas.replace(/'/g, "\\'")}',\n  geminiApiKey: '${currentKey1.replace(/'/g, "\\'")}',\n  geminiApiKey2: '${currentKey2.replace(/'/g, "\\'")}',\n  geminiApiKey3: '${currentKey3.replace(/'/g, "\\'")}',\n  geminiApiKey4: '${currentKey4.replace(/'/g, "\\'")}',\n  geminiApiKey5: '${currentKey5.replace(/'/g, "\\'")}'\n};`;
+      const snippetConfig = `// Cukup isi gasWebAppUrl di GitHub (API Key disimpan aman di Google Sheets lewat Menu Admin):\nconst DEFAULT_CLOUD_CONFIG = {\n  gasWebAppUrl: '${currentGas.replace(/'/g, "\\'")}',\n  geminiApiKey: '',\n  geminiApiKey2: '',\n  geminiApiKey3: '',\n  geminiApiKey4: '',\n  geminiApiKey5: ''\n};`;
 
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-6 space-y-6">
             <div class="card-surface rounded-3xl p-6 shadow-md border space-y-4">
               <h2 class="text-lg font-extrabold text-main">1. Koneksi Google Apps Script & Pool 5 API Key Gemini</h2>
-              <p class="text-xs text-muted">Sistem otomatis merotasi antar-model Gemini dan antar-API Key dengan jeda cooldown otomatis apabila salah satu mencapai batas kuota (anti-limit & anti-mandet).</p>
+              <p class="text-xs text-muted">Seluruh API Key yang disimpan di sini otomatis tersimpan di <b>Google Sheets pribadi Anda</b> dan langsung diwariskan ke seluruh akun peserta saat mereka membuka website.</p>
 
               <div>
                 <label class="block text-xs font-bold text-body mb-1">Web App URL Google Apps Script (/exec)</label>
@@ -5280,7 +5564,7 @@ function doPost(e) {
 
               <div class="space-y-2 pt-2">
                 <label class="block text-xs font-bold text-body">Pool API Key Gemini AI (Utama + 4 Cadangan Anti-Limit)</label>
-                <input id="gemini-key-input" type="password" value="${escapeHtml(currentKey1)}" placeholder="API Key Utama (AIzaSy...)" class="w-full px-3.5 py-2.5 rounded-2xl border input-surface text-xs" />
+                <input id="gemini-key-input" type="password" value="${escapeHtml(currentKey1)}" placeholder="API Key Utama (AQ.Ab...)" class="w-full px-3.5 py-2.5 rounded-2xl border input-surface text-xs" />
                 <input id="gemini-key2-input" type="password" value="${escapeHtml(currentKey2)}" placeholder="API Key Cadangan 1 — dari akun/project lain (Opsional)" class="w-full px-3.5 py-2.5 rounded-2xl border input-surface text-xs" />
                 <input id="gemini-key3-input" type="password" value="${escapeHtml(currentKey3)}" placeholder="API Key Cadangan 2 — dari akun/project lain (Opsional)" class="w-full px-3.5 py-2.5 rounded-2xl border input-surface text-xs" />
                 <input id="gemini-key4-input" type="password" value="${escapeHtml(currentKey4)}" placeholder="API Key Cadangan 3 — dari akun/project lain (Opsional)" class="w-full px-3.5 py-2.5 rounded-2xl border input-surface text-xs" />
@@ -5297,12 +5581,12 @@ function doPost(e) {
 
               <div class="pt-3 border-t border-slate-200/60 dark:border-slate-700/60">
                 <div class="flex items-center justify-between mb-1.5">
-                  <span class="text-xs font-extrabold text-amber-500">Tanam Permanen di File GitHub (index.html):</span>
+                  <span class="text-xs font-extrabold text-amber-500">Tanam URL GAS Saja di GitHub (Aman dari Secret Scanning):</span>
                   <button onclick="copyTextToClipboard('global-config-snippet', 'Blok DEFAULT_CLOUD_CONFIG')" class="px-3 py-1 rounded-xl bg-amber-400 text-navy-950 text-[11px] font-extrabold">
                     Salin Blok Config
                   </button>
                 </div>
-                <textarea id="global-config-snippet" readonly rows="8" class="w-full p-3 rounded-2xl bg-slate-950 text-emerald-300 font-mono text-[11px]">${escapeHtml(snippetConfig)}</textarea>
+                <textarea id="global-config-snippet" readonly rows="9" class="w-full p-3 rounded-2xl bg-slate-950 text-emerald-300 font-mono text-[11px]">${escapeHtml(snippetConfig)}</textarea>
               </div>
             </div>
           </div>
@@ -5311,7 +5595,7 @@ function doPost(e) {
             <div class="flex items-center justify-between gap-2 mb-3">
               <div>
                 <h2 class="text-lg font-extrabold text-main">2. Kode Backend Google Apps Script (Code.gs)</h2>
-                <p class="text-xs text-muted">Ringan & tanpa izin Drive/Docs berat. Tempel ke script.google.com lalu Deploy (Who has access: Anyone).</p>
+                <p class="text-xs text-muted">Tempel ke script.google.com lalu Deploy (Who has access: Anyone).</p>
               </div>
               <button onclick="copyTextToClipboard('gas-backend-textarea', 'Kode Backend GAS')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
                 Salin Kode GAS
@@ -5324,30 +5608,44 @@ function doPost(e) {
     }
 
     // =========================================================================
-    // 19. RENDERER UTAMA & DETAK TIMER / POLLING REAL-TIME
+    // 19. RENDERER UTAMA (ANTI-FLICKER) & DETAK TIMER / POLLING REAL-TIME
     // =========================================================================
-    function render() {
+    function getCurrentRouteSignature() {
+      if (!AppState.currentUser) {
+        return `auth|${AppState.landingTab}|${AppState.authMode}`;
+      }
+      if (AppState.currentUser.role === 'admin') {
+        return `admin|${AppState.adminTab}`;
+      }
+      return `user|${AppState.userView}|${AppState.userMainMenu}|${AppState.belajarSubMenu}`;
+    }
+
+    function render(forceAnimate = false) {
       const root = document.getElementById('app');
       if (!root) return;
 
+      const sig = getCurrentRouteSignature();
+      const shouldAnimate = Boolean(forceAnimate && sig !== lastRouteSignature);
+      lastRouteSignature = sig;
+
       if (!AppState.currentUser) {
-        root.innerHTML = renderAuthPage();
+        root.innerHTML = renderAuthPage(shouldAnimate);
         return;
       }
 
       if (AppState.currentUser.role === 'admin') {
-        root.innerHTML = renderAdminDashboard();
+        root.innerHTML = renderAdminDashboard(shouldAnimate);
         return;
       }
 
       if (AppState.userView === 'lobby') {
-        root.innerHTML = renderUserLobby();
+        root.innerHTML = renderUserLobby(shouldAnimate);
       } else if (AppState.userView === 'exam') {
-        root.innerHTML = renderUserExam();
+        root.innerHTML = renderUserExam(shouldAnimate);
       } else if (AppState.userView === 'report') {
-        root.innerHTML = renderUserReport();
+        root.innerHTML = renderUserReport(shouldAnimate);
       } else {
-        root.innerHTML = renderUserShell();
+        root.innerHTML = renderUserShell(shouldAnimate);
       }
     }
 
@@ -5382,7 +5680,7 @@ function doPost(e) {
 
     function initApp() {
       applyThemeMode(AppState.themeMode);
-      render();
+      render(true);
       if (AppState.gasConfig.webAppUrl) {
         syncFromCloudGas(false);
       }
