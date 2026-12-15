@@ -1411,6 +1411,20 @@
     // =========================================================================
     // 8. GENERATOR SOAL HOTS BKN CEPAT, ANTI-MACET, & DUKUNG TINGKAT KESULITAN
     // =========================================================================
+    function enforceBknSubtestOrder(questionsList) {
+      if (!Array.isArray(questionsList)) return [];
+      const orderRank = { TWK: 1, TIU: 2, TKP: 3 };
+      return questionsList
+        .map((q, originalIdx) => ({ q, originalIdx }))
+        .sort((a, b) => {
+          const rankA = orderRank[a.q?.subtest] || 99;
+          const rankB = orderRank[b.q?.subtest] || 99;
+          if (rankA !== rankB) return rankA - rankB;
+          return a.originalIdx - b.originalIdx;
+        })
+        .map(item => item.q);
+    }
+
     function analyzeQuestionBank() {
       const bank = AppState.questions || [];
       const counts = { TWK: 0, TIU: 0, TKP: 0 };
@@ -1488,11 +1502,42 @@
 
       if (sourceMode === 'BANK_ONLY') {
         if (onProgress) onProgress('Mengkurasi dan mengacak soal dari Bank Soal...');
-        return [
+        return enforceBknSubtestOrder([
           ...pickFromBank('TWK', targetTwk),
           ...pickFromBank('TIU', targetTiu),
           ...pickFromBank('TKP', targetTkp)
+        ]);
+      }
+
+      if (sourceMode === 'HYBRID_ALL') {
+        const cBank = Math.max(1, Math.floor(finalTotal * 0.45));
+        const bankTwk = Math.round(targetTwk * 0.45);
+        const bankTiu = Math.round(targetTiu * 0.45);
+        const bankTkp = Math.max(0, cBank - bankTwk - bankTiu);
+
+        if (onProgress) onProgress('Mengkurasi butir unggulan dari Bank Soal...');
+        const partBank = [
+          ...pickFromBank('TWK', Math.min(targetTwk, bankTwk)),
+          ...pickFromBank('TIU', Math.min(targetTiu, bankTiu)),
+          ...pickFromBank('TKP', Math.min(targetTkp, bankTkp))
         ];
+
+        const remTwk = Math.max(0, targetTwk - partBank.filter(x => x.subtest === 'TWK').length);
+        const remTiu = Math.max(0, targetTiu - partBank.filter(x => x.subtest === 'TIU').length);
+        const remTkp = Math.max(0, targetTkp - partBank.filter(x => x.subtest === 'TKP').length);
+
+        const partAi = (remTwk + remTiu + remTkp) > 0
+          ? await generateSmartQuestions({
+              customComp: { twk: remTwk, tiu: remTiu, tkp: remTkp },
+              totalCount: remTwk + remTiu + remTkp,
+              focusTopic,
+              sourceMode: 'AI_DIRECT',
+              difficultyFilter,
+              onProgress
+            })
+          : [];
+
+        return enforceBknSubtestOrder([...partBank, ...partAi].slice(0, finalTotal));
       }
 
       if (sourceMode === 'HYBRID_ALL') {
@@ -1673,7 +1718,7 @@ Kembalikan HANYA array JSON valid:
         }
       }
 
-      return collected.slice(0, planList.length);
+      return enforceBknSubtestOrder(collected.slice(0, planList.length));
     }
 
     function synthesizeRichHotsQuestion(subtest, seedIndex, focusTopic, originTag, difficultyFilter = 'ALL') {
@@ -2065,11 +2110,11 @@ Kembalikan HANYA array JSON valid:
         return selected;
       };
 
-      return [
+      return enforceBknSubtestOrder([
         ...pickSubtest('TWK', comp.twk),
         ...pickSubtest('TIU', comp.tiu),
         ...pickSubtest('TKP', comp.tkp)
-      ];
+      ]);
     }
 
     function cloneAndMaybeShuffleOptions(q, shouldShuffle) {
@@ -2661,9 +2706,10 @@ Kembalikan HANYA array JSON valid:
     };
 
     function startUserExamSession(sessionObj, customQuestionList = null) {
-      const paper = Array.isArray(customQuestionList) && customQuestionList.length > 0
+      const rawPaper = Array.isArray(customQuestionList) && customQuestionList.length > 0
         ? customQuestionList
         : buildExamPaper(sessionObj);
+      const paper = enforceBknSubtestOrder(rawPaper);
 
       if (!paper || paper.length === 0) {
         showToast('Soal belum tersedia untuk sesi ini.', 'error');
@@ -4865,9 +4911,19 @@ function doPost(e) {
 
             ${!AppState.hideNavPanel ? `
               <aside class="lg:col-span-4 card-surface rounded-3xl p-5 shadow-md border">
-                <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center justify-between gap-2 mb-3">
                   <h3 class="text-sm font-extrabold text-main">Navigasi Nomor Soal</h3>
-                  <span class="text-[11px] font-semibold text-muted">TWK → TIU → TKP</span>
+                  <span class="text-[11px] font-semibold text-muted">${(() => {
+                    const twkCount = questions.filter(x => x.subtest === 'TWK').length;
+                    const tiuCount = questions.filter(x => x.subtest === 'TIU').length;
+                    const tkpCount = questions.filter(x => x.subtest === 'TKP').length;
+                    const parts = [];
+                    let startNum = 1;
+                    if (twkCount > 0) { parts.push(`TWK: ${startNum}–${startNum + twkCount - 1}`); startNum += twkCount; }
+                    if (tiuCount > 0) { parts.push(`TIU: ${startNum}–${startNum + tiuCount - 1}`); startNum += tiuCount; }
+                    if (tkpCount > 0) { parts.push(`TKP: ${startNum}–${startNum + tkpCount - 1}`); }
+                    return parts.join(' • ') || 'TWK → TIU → TKP';
+                  })()}</span>
                 </div>
                 <div class="grid grid-cols-5 sm:grid-cols-6 gap-2 max-h-96 overflow-y-auto pr-1">
                   ${questions.map((_, qIdx) => {
